@@ -216,7 +216,7 @@ function renderImageTableForEmail(images) {
     }
   }
   
-  return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0;">${rows.join('')}</table>`;
+  return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0;">${rows.join('')}</table>`;
 }
 
 // Parse gallery block for email (table layout)
@@ -283,13 +283,13 @@ function parseMarkdownForEmail(md, globalIndent = false) {
   let html = md
     .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
     .replace(/^---+$/gm, '<hr>')
-    // Headers with optional {indent} marker - explicit margins for email (top preserved, bottom halved)
-    .replace(/^### \{indent\}\s*(.+)$/gm, '<h3 style="margin:20px 0 6px;line-height:1.3;text-indent:2em;">$1</h3>')
-    .replace(/^### (.+)$/gm, '<h3 style="margin:20px 0 6px;line-height:1.3;">$1</h3>')
-    .replace(/^## \{indent\}\s*(.+)$/gm, '<h2 style="margin:24px 0 8px;line-height:1.3;text-indent:2em;">$1</h2>')
-    .replace(/^## (.+)$/gm, '<h2 style="margin:24px 0 8px;line-height:1.3;">$1</h2>')
-    .replace(/^# \{indent\}\s*(.+)$/gm, '<h1 style="margin:32px 0 10px;line-height:1.3;text-indent:2em;">$1</h1>')
-    .replace(/^# (.+)$/gm, '<h1 style="margin:32px 0 10px;line-height:1.3;">$1</h1>')
+    // Headers with optional {indent} marker - small bottom margin for ~10px gap to following content
+    .replace(/^### \{indent\}\s*(.+)$/gm, '<h3 style="margin:20px 0 6px;line-height:1.1;text-indent:2em;">$1</h3>')
+    .replace(/^### (.+)$/gm, '<h3 style="margin:20px 0 6px;line-height:1.1;">$1</h3>')
+    .replace(/^## \{indent\}\s*(.+)$/gm, '<h2 style="margin:24px 0 10px;line-height:1.1;text-indent:2em;">$1</h2>')
+    .replace(/^## (.+)$/gm, '<h2 style="margin:24px 0 10px;line-height:1.1;">$1</h2>')
+    .replace(/^# \{indent\}\s*(.+)$/gm, '<h1 style="margin:32px 0 10px;line-height:1.1;text-indent:2em;">$1</h1>')
+    .replace(/^# (.+)$/gm, '<h1 style="margin:32px 0 10px;line-height:1.1;">$1</h1>')
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
@@ -309,8 +309,11 @@ function parseMarkdownForEmail(md, globalIndent = false) {
 
   function flushParagraph() {
     if (currentParagraphLines.length > 0) {
-      const style = getParagraphStyle(currentMarker, globalIndent, lastWasHeading);
-      const pTag = style ? `<p style="${style}">` : '<p>';
+      const indentStyle = getParagraphStyle(currentMarker, globalIndent, lastWasHeading);
+      // Email paragraphs: margin:0 0 16px removes browser default top margin
+      const baseStyle = 'margin:0 0 16px;';
+      const fullStyle = indentStyle ? baseStyle + indentStyle : baseStyle;
+      const pTag = `<p style="${fullStyle}">`;
       processed.push(pTag + currentParagraphLines.join('\n') + '</p>');
       currentParagraphLines = [];
       currentMarker = null;
@@ -710,7 +713,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=34">
+    <link rel="stylesheet" href="/styles/site.css?v=35">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
@@ -789,7 +792,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=34">
+    <link rel="stylesheet" href="/styles/site.css?v=35">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
