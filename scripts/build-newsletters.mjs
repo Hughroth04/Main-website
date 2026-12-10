@@ -734,7 +734,7 @@ function generateEmailFiles(posts) {
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;">
           <!-- Header -->
           <tr>
-            <td style="background:#4a90a4;padding:30px;text-align:center;">
+            <td style="background:#4682B4;padding:30px;text-align:center;">
               <a href="${SITE_URL}">
                 <img src="${SITE_URL}/img/logo1.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
               </a>
@@ -750,7 +750,7 @@ function generateEmailFiles(posts) {
           <!-- View on web link -->
           <tr>
             <td style="padding:0 30px 20px;text-align:center;">
-              <a href="${postUrl}" style="color:#4a90a4;font-size:14px;">View on the web &rarr;</a>
+              <a href="${postUrl}" style="color:#4682B4;font-size:14px;">View on the web &rarr;</a>
             </td>
           </tr>
           <!-- Content -->

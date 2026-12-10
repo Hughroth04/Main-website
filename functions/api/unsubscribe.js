@@ -135,10 +135,10 @@ function pageWrapper(title, content) {
     .logo { max-width: 100px; margin-bottom: 20px; }
     h1 { color: #333; font-family: Lora, Georgia, serif; margin: 0 0 20px; font-size: 24px; }
     p { color: #555; line-height: 1.6; margin: 0 0 20px; }
-    .email { color: #4a90a4; font-weight: bold; }
+    .email { color: #4682B4; font-weight: bold; }
     .btn {
       display: inline-block;
-      background: #4a90a4;
+      background: #4682B4;
       color: #fff;
       text-decoration: none;
       padding: 12px 24px;
@@ -149,7 +149,7 @@ function pageWrapper(title, content) {
       font-size: 16px;
       margin: 10px 5px;
     }
-    .btn:hover { background: #3d7a8c; }
+    .btn:hover { background: #36648B; }
     .btn-secondary {
       background: #888;
     }
