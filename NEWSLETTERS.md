@@ -208,17 +208,31 @@ not just the first line. Good for block quotes.
 {block2}This is indented 4em for even deeper nesting.
 ```
 
+#### Indented Headings
+
+To indent a section heading, place `{indent}` after the `#` markers:
+
+```markdown
+## {indent} Testing
+```
+
+This produces `<h2 style="text-indent:2em;">Testing</h2>` in both web and email output.
+
 #### Mapping from Word
 
-When converting a Word document:
+When converting a Word document, both methods Word uses for first-line indents map to `{indent}`:
 
 | Word Setting | Markdown Equivalent |
 |--------------|---------------------|
 | First Line Indent (global) | `indent: true` in front matter |
-| First Line Indent (one para) | `{indent}` at start of paragraph |
+| First Line Indent (one para, `w:ind firstLine`) | `{indent}` at start of paragraph |
+| Leading Tab character | `{indent}` at start of paragraph |
 | No indent (one para) | `{noindent}` at start of paragraph |
 | Left Indent 0.5" | `{block}` at start of paragraph |
 | Left Indent 1" | `{block2}` at start of paragraph |
+| Indented heading | `## {indent} Heading Text` |
+
+**Tip:** If every body paragraph in a Word document has a first-line indent (via `w:ind firstLine` or a leading Tab), use `indent: true` in the front matter instead of marking each paragraph individually.
 
 **Note:** Indentation applies to web posts, email HTML, email plain text (markers stripped), and RSS feed.
 

@@ -169,8 +169,12 @@ function parseMarkdownForEmail(md, globalIndent = false) {
   let html = md
     .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
     .replace(/^---+$/gm, '<hr>')
+    // Headers with optional {indent} marker
+    .replace(/^### \{indent\}\s*(.+)$/gm, '<h3 style="text-indent:2em;">$1</h3>')
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## \{indent\}\s*(.+)$/gm, '<h2 style="text-indent:2em;">$1</h2>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# \{indent\}\s*(.+)$/gm, '<h1 style="text-indent:2em;">$1</h1>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -366,9 +370,12 @@ function parseMarkdown(md, globalIndent = false) {
     .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
     // Horizontal rules
     .replace(/^---+$/gm, '<hr>')
-    // Headers
+    // Headers with optional {indent} marker
+    .replace(/^### \{indent\}\s*(.+)$/gm, '<h3 style="text-indent:2em;">$1</h3>')
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## \{indent\}\s*(.+)$/gm, '<h2 style="text-indent:2em;">$1</h2>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# \{indent\}\s*(.+)$/gm, '<h1 style="text-indent:2em;">$1</h1>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
     // Bold and italic
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
@@ -917,11 +924,12 @@ function generatePlainText(post) {
   text = text.replace(/\*\*\*(.+?)\*\*\*/g, '$1');
   text = text.replace(/\*\*(.+?)\*\*/g, '$1');
   text = text.replace(/\*(.+?)\*/g, '$1');
-  text = text.replace(/^#{1,6}\s+/gm, '');
+  // Strip heading markers (and any {indent} that follows them)
+  text = text.replace(/^#{1,6}\s+(\{indent\}\s*)?/gm, '');
   text = text.replace(/^-{3,}$/gm, '---');
   text = text.replace(/^- /gm, '• ');
   
-  // Strip indent markers (they don't apply to plain text)
+  // Strip indent markers from paragraphs (they don't apply to plain text)
   text = text.replace(/^\{(indent|noindent|block|block2)\}\s*/gm, '');
   
   return `${post.meta.title}
