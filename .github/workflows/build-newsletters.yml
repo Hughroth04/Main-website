@@ -23,6 +23,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build newsletters
         run: node scripts/build-newsletters.mjs
@@ -31,10 +35,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add newsletters/ sitemap.xml
+          git add newsletters/ sitemap.xml img/newsletters/*/email/ img/email/
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: auto-generate newsletter HTML [skip ci]"
+            git commit -m "chore: auto-generate newsletter HTML and optimized images [skip ci]"
             git push
           fi

@@ -5,13 +5,14 @@
  * Generates static HTML from Markdown newsletter files.
  * Run: node scripts/build-newsletters.mjs
  * 
- * Dependencies: marked (npm install marked)
+ * Dependencies: sharp (npm install sharp)
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
-import { join, basename } from 'path';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync } from 'fs';
+import { join, basename, dirname as pathDirname, extname } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import sharp from 'sharp';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -21,6 +22,16 @@ const CONTENT_DIR = join(ROOT, 'content', 'newsletters');
 const OUTPUT_DIR = join(ROOT, 'newsletters');
 const SITEMAP_PATH = join(ROOT, 'sitemap.xml');
 const SITE_URL = 'https://hughroth.com';
+
+// Image optimization settings
+const EMAIL_IMAGE_WIDTH = 600;  // 2x for ~290px half-width cell
+const EMAIL_IMAGE_QUALITY = 82;
+const WEB_IMAGE_WIDTH = 1200;
+const WEB_IMAGE_QUALITY = 82;
+const EMAIL_LOGO_WIDTH = 360;   // 3x of 120px display
+
+// Track optimized images for reporting
+const optimizationStats = { before: 0, after: 0, files: [] };
 
 // Indent marker patterns
 const INDENT_MARKERS = {
@@ -84,8 +95,111 @@ function absoluteUrl(url) {
   return SITE_URL + (url.startsWith('/') ? url : '/' + url);
 }
 
+// Convert image path to email-optimized version
+function emailImageUrl(url) {
+  // Only convert local newsletter images
+  if (!url.includes('/img/newsletters/') || url.startsWith('http')) {
+    return absoluteUrl(url);
+  }
+  // /img/newsletters/slug/photo.jpg -> /img/newsletters/slug/email/photo.jpg
+  const match = url.match(/^(\/img\/newsletters\/[^/]+)\/([^/]+)$/);
+  if (match) {
+    return `${SITE_URL}${match[1]}/email/${match[2]}`;
+  }
+  return absoluteUrl(url);
+}
+
+// Optimize a single image for email (600px wide, progressive JPEG, q82)
+async function optimizeImageForEmail(srcPath, destPath) {
+  try {
+    const srcStat = statSync(srcPath);
+    optimizationStats.before += srcStat.size;
+    
+    await sharp(srcPath)
+      .rotate() // Apply EXIF orientation
+      .resize(EMAIL_IMAGE_WIDTH, null, { withoutEnlargement: true })
+      .jpeg({ quality: EMAIL_IMAGE_QUALITY, progressive: true, mozjpeg: true })
+      .toFile(destPath);
+    
+    const destStat = statSync(destPath);
+    optimizationStats.after += destStat.size;
+    optimizationStats.files.push({
+      src: srcPath,
+      dest: destPath,
+      before: srcStat.size,
+      after: destStat.size
+    });
+  } catch (err) {
+    console.error(`  Warning: Could not optimize ${srcPath}: ${err.message}`);
+  }
+}
+
+// Generate optimized email logo (360px wide, palette-quantized PNG)
+async function generateEmailLogo() {
+  const srcPath = join(ROOT, 'img', 'logo1.png');
+  const destDir = join(ROOT, 'img', 'email');
+  const destPath = join(destDir, 'logo.png');
+  
+  if (!existsSync(srcPath)) {
+    console.log('  Warning: logo1.png not found, skipping email logo generation');
+    return;
+  }
+  
+  if (!existsSync(destDir)) {
+    mkdirSync(destDir, { recursive: true });
+  }
+  
+  try {
+    const srcStat = statSync(srcPath);
+    
+    await sharp(srcPath)
+      .resize(EMAIL_LOGO_WIDTH, null, { withoutEnlargement: true })
+      .png({ palette: true, quality: 80, compressionLevel: 9 })
+      .toFile(destPath);
+    
+    const destStat = statSync(destPath);
+    console.log(`  Generated email logo: ${(srcStat.size / 1024).toFixed(1)}KB -> ${(destStat.size / 1024).toFixed(1)}KB`);
+  } catch (err) {
+    console.error(`  Warning: Could not generate email logo: ${err.message}`);
+  }
+}
+
+// Optimize all images for a newsletter slug
+async function optimizeNewsletterImages(slug) {
+  const srcDir = join(ROOT, 'img', 'newsletters', slug);
+  const destDir = join(srcDir, 'email');
+  
+  if (!existsSync(srcDir)) return;
+  
+  // Create email subdirectory
+  if (!existsSync(destDir)) {
+    mkdirSync(destDir, { recursive: true });
+  }
+  
+  const files = readdirSync(srcDir).filter(f => 
+    /\.(jpg|jpeg|png|webp)$/i.test(f) && !f.startsWith('.')
+  );
+  
+  for (const file of files) {
+    const srcPath = join(srcDir, file);
+    // Always output as .jpg for email
+    const destName = file.replace(/\.(jpg|jpeg|png|webp)$/i, '.jpg');
+    const destPath = join(destDir, destName);
+    
+    // Only regenerate if source is newer
+    if (existsSync(destPath)) {
+      const srcMtime = statSync(srcPath).mtimeMs;
+      const destMtime = statSync(destPath).mtimeMs;
+      if (destMtime >= srcMtime) continue;
+    }
+    
+    await optimizeImageForEmail(srcPath, destPath);
+  }
+}
+
 // Render images as email-friendly 2-column HTML table (single line to avoid paragraph wrapping)
 // Images fill their cells (width:100%), cells are 50% each with small gap, photos never stack
+// Uses email-optimized image URLs (600px wide progressive JPEGs)
 function renderImageTableForEmail(images) {
   if (images.length === 0) return '';
   
@@ -95,10 +209,10 @@ function renderImageTableForEmail(images) {
     const pair = images.slice(i, i + 2);
     if (pair.length === 2) {
       // Two images side by side, each filling half the width with small gap
-      rows.push(`<tr><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[1].src)}" alt="${escapeXml(pair[1].alt)}" width="100%" style="${imgStyle}"></td></tr>`);
+      rows.push(`<tr><td style="width:50%;padding:4px;vertical-align:top;"><img src="${emailImageUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td><td style="width:50%;padding:4px;vertical-align:top;"><img src="${emailImageUrl(pair[1].src)}" alt="${escapeXml(pair[1].alt)}" width="100%" style="${imgStyle}"></td></tr>`);
     } else {
       // Single/odd image: half-width centered (using nested table to maintain 50% width)
-      rows.push(`<tr><td colspan="2" align="center" style="padding:4px;"><table cellpadding="0" cellspacing="0" border="0" width="50%" style="margin:0 auto;"><tr><td><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td></tr></table></td></tr>`);
+      rows.push(`<tr><td colspan="2" align="center" style="padding:4px;"><table cellpadding="0" cellspacing="0" border="0" width="50%" style="margin:0 auto;"><tr><td><img src="${emailImageUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td></tr></table></td></tr>`);
     }
   }
   
@@ -756,7 +870,8 @@ function updateSitemap(posts) {
 function generateRssFeed(posts) {
   const items = posts.map(post => {
     const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
-    const coverUrl = post.meta.cover ? absoluteUrl(post.meta.cover) : null;
+    // Use email-optimized images in RSS feed
+    const coverUrl = post.meta.cover ? emailImageUrl(post.meta.cover) : null;
     const globalIndent = post.meta.indent === 'true' || post.meta.indent === true;
     const contentHtml = parseMarkdownForEmail(post.body, globalIndent);
     
@@ -830,7 +945,7 @@ function generateEmailFiles(posts) {
           <tr>
             <td style="background:#B2E0F0;padding:30px;text-align:center;">
               <a href="${SITE_URL}">
-                <img src="${SITE_URL}/img/logo1.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
+                <img src="${SITE_URL}/img/email/logo.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
               </a>
             </td>
           </tr>
@@ -955,7 +1070,7 @@ Unsubscribe: {{UNSUBSCRIBE_URL}}`;
 }
 
 // Main build function
-function build() {
+async function build() {
   console.log('Building newsletters...\n');
 
   // Ensure output directory exists
@@ -990,6 +1105,21 @@ function build() {
   // Sort by date (newest first)
   posts.sort((a, b) => new Date(b.meta.date) - new Date(a.meta.date));
 
+  // Optimize images for email (600px wide, progressive JPEG, q82)
+  console.log('Optimizing images for email...');
+  await generateEmailLogo();
+  for (const post of posts) {
+    await optimizeNewsletterImages(post.slug);
+  }
+  if (optimizationStats.files.length > 0) {
+    const beforeKB = (optimizationStats.before / 1024).toFixed(1);
+    const afterKB = (optimizationStats.after / 1024).toFixed(1);
+    const savings = ((1 - optimizationStats.after / optimizationStats.before) * 100).toFixed(0);
+    console.log(`  Optimized ${optimizationStats.files.length} images: ${beforeKB}KB -> ${afterKB}KB (${savings}% smaller)\n`);
+  } else {
+    console.log('  No new images to optimize\n');
+  }
+
   // Generate individual post pages
   posts.forEach((post, index) => {
     const prevPost = posts[index + 1] || null; // Older post
@@ -1018,4 +1148,7 @@ function build() {
   console.log(`\nBuild complete! Generated ${posts.length} newsletter(s).`);
 }
 
-build();
+build().catch(err => {
+  console.error('Build failed:', err);
+  process.exit(1);
+});
