@@ -22,6 +22,40 @@ const OUTPUT_DIR = join(ROOT, 'newsletters');
 const SITEMAP_PATH = join(ROOT, 'sitemap.xml');
 const SITE_URL = 'https://hughroth.com';
 
+// Indent marker patterns
+const INDENT_MARKERS = {
+  indent: /^\{indent\}\s*/,
+  noindent: /^\{noindent\}\s*/,
+  block: /^\{block\}\s*/,
+  block2: /^\{block2\}\s*/,
+};
+
+// Parse indent marker from start of text, return { marker, text }
+function parseIndentMarker(text) {
+  for (const [marker, regex] of Object.entries(INDENT_MARKERS)) {
+    if (regex.test(text)) {
+      return { marker, text: text.replace(regex, '') };
+    }
+  }
+  return { marker: null, text };
+}
+
+// Get inline style for paragraph based on marker and global indent setting
+function getParagraphStyle(marker, globalIndent, isFirstAfterHeading = false) {
+  // Per-paragraph markers override global setting
+  if (marker === 'noindent') return '';
+  if (marker === 'indent') return 'text-indent:2em;';
+  if (marker === 'block') return 'margin-left:2em;';
+  if (marker === 'block2') return 'margin-left:4em;';
+  
+  // Global indent applies if no marker and not first after heading
+  if (globalIndent && !isFirstAfterHeading) {
+    return 'text-indent:2em;';
+  }
+  
+  return '';
+}
+
 // Convert date to RFC 822 format for RSS
 function toRFC822(dateStr) {
   const date = new Date(dateStr);
@@ -114,7 +148,8 @@ function autoGroupImagesForEmail(md) {
 }
 
 // Parse markdown for email/RSS (uses tables for images, absolute URLs)
-function parseMarkdownForEmail(md) {
+// Accepts optional globalIndent flag for first-line indentation
+function parseMarkdownForEmail(md, globalIndent = false) {
   // Process gallery blocks with table layout
   md = md.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => parseGalleryForEmail(content));
   
@@ -146,13 +181,29 @@ function parseMarkdownForEmail(md) {
   html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
   html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
 
-  // Process paragraphs
+  // Process paragraphs with indent support (inline styles for email)
   const lines = html.split('\n');
   const processed = [];
   let inParagraph = false;
+  let lastWasHeading = false;
+  let currentParagraphLines = [];
+  let currentMarker = null;
+
+  function flushParagraph() {
+    if (currentParagraphLines.length > 0) {
+      const style = getParagraphStyle(currentMarker, globalIndent, lastWasHeading);
+      const pTag = style ? `<p style="${style}">` : '<p>';
+      processed.push(pTag + currentParagraphLines.join('\n') + '</p>');
+      currentParagraphLines = [];
+      currentMarker = null;
+      // Reset lastWasHeading after first paragraph uses it
+      lastWasHeading = false;
+    }
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
+    const isHeading = /^<h[1-6]>/.test(line);
     const isBlockStart = /^<(h[1-6]|ul|li|hr|figure|blockquote|div|table|iframe|section)/.test(line);
     const isBlockEnd = /^<\/(h[1-6]|ul|li|figure|blockquote|div|table|section)>/.test(line);
     const isHr = line === '<hr>';
@@ -162,20 +213,28 @@ function parseMarkdownForEmail(md) {
     const isTag = isBlockStart || isBlockEnd || isHr || isEmpty || isCompleteBlock;
 
     if (isTag) {
-      if (inParagraph) {
-        processed.push('</p>');
-        inParagraph = false;
-      }
+      flushParagraph();
+      inParagraph = false;
       if (line) processed.push(line);
-    } else {
-      if (!inParagraph) {
-        processed.push('<p>');
-        inParagraph = true;
+      // Only update lastWasHeading for non-empty lines (don't let blank lines reset it)
+      if (!isEmpty) {
+        lastWasHeading = isHeading || /^<\/h[1-6]>/.test(line);
       }
-      processed.push(line);
+    } else {
+      // Check for indent marker at start of paragraph
+      const { marker, text } = inParagraph ? { marker: null, text: line } : parseIndentMarker(line);
+      
+      if (!inParagraph) {
+        inParagraph = true;
+        currentMarker = marker;
+        currentParagraphLines = [text];
+      } else {
+        currentParagraphLines.push(line);
+      }
     }
   }
-  if (inParagraph) processed.push('</p>');
+  
+  flushParagraph();
 
   return processed.join('\n').replace(/<p>\s*<\/p>/g, '');
 }
@@ -291,7 +350,8 @@ function parseYouTube(md) {
 }
 
 // Simple markdown parser - handles common markdown patterns
-function parseMarkdown(md) {
+// parseMarkdown accepts optional globalIndent flag for first-line indentation
+function parseMarkdown(md, globalIndent = false) {
   // First, process explicit gallery blocks (:::gallery ... :::)
   md = md.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => parseGallery(content));
   
@@ -321,14 +381,30 @@ function parseMarkdown(md) {
   html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
   html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
 
-  // Process paragraphs (lines not starting with HTML tags)
+  // Process paragraphs with indent support
   const lines = html.split('\n');
   const processed = [];
   let inParagraph = false;
+  let lastWasHeading = false;
+  let currentParagraphLines = [];
+  let currentMarker = null;
+
+  function flushParagraph() {
+    if (currentParagraphLines.length > 0) {
+      const style = getParagraphStyle(currentMarker, globalIndent, lastWasHeading);
+      const pTag = style ? `<p style="${style}">` : '<p>';
+      processed.push(pTag + currentParagraphLines.join('\n') + '</p>');
+      currentParagraphLines = [];
+      currentMarker = null;
+      // Reset lastWasHeading after first paragraph uses it
+      lastWasHeading = false;
+    }
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     // Check if line starts with or is an HTML block element
+    const isHeading = /^<h[1-6]>/.test(line);
     const isBlockStart = /^<(h[1-6]|ul|li|hr|figure|blockquote|div|iframe|section)/.test(line);
     const isBlockEnd = /^<\/(h[1-6]|ul|li|figure|blockquote|div|section)>/.test(line);
     const isHr = line === '<hr>';
@@ -339,19 +415,28 @@ function parseMarkdown(md) {
     const isTag = isBlockStart || isBlockEnd || isHr || isEmpty || isCompleteBlock;
 
     if (isTag) {
-      if (inParagraph) {
-        processed.push('</p>');
-        inParagraph = false;
-      }
+      flushParagraph();
+      inParagraph = false;
       if (line) processed.push(line);
-    } else {
-      if (!inParagraph) {
-        processed.push('<p>');
-        inParagraph = true;
+      // Only update lastWasHeading for non-empty lines (don't let blank lines reset it)
+      if (!isEmpty) {
+        lastWasHeading = isHeading || /^<\/h[1-6]>/.test(line);
       }
-      processed.push(line);
+    } else {
+      // Check for indent marker at start of paragraph
+      const { marker, text } = inParagraph ? { marker: null, text: line } : parseIndentMarker(line);
+      
+      if (!inParagraph) {
+        inParagraph = true;
+        currentMarker = marker;
+        currentParagraphLines = [text];
+      } else {
+        currentParagraphLines.push(line);
+      }
     }
   }
+  
+  flushParagraph();
   if (inParagraph) processed.push('</p>');
 
   return processed.join('\n').replace(/<p>\s*<\/p>/g, '');
@@ -519,7 +604,7 @@ function generatePostHtml(post, prevPost, nextPost) {
         </header>
 
         <div class="newsletter-content">
-            ${parseMarkdown(post.body)}
+            ${parseMarkdown(post.body, post.meta.indent === 'true' || post.meta.indent === true)}
         </div>
 
         <nav class="newsletter-nav" aria-label="Newsletter navigation">
@@ -665,7 +750,8 @@ function generateRssFeed(posts) {
   const items = posts.map(post => {
     const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
     const coverUrl = post.meta.cover ? absoluteUrl(post.meta.cover) : null;
-    const contentHtml = parseMarkdownForEmail(post.body);
+    const globalIndent = post.meta.indent === 'true' || post.meta.indent === true;
+    const contentHtml = parseMarkdownForEmail(post.body, globalIndent);
     
     // Build item XML
     let item = `    <item>
@@ -717,7 +803,8 @@ function generateEmailFiles(posts) {
 
   posts.forEach(post => {
     const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
-    const contentHtml = parseMarkdownForEmail(post.body);
+    const globalIndent = post.meta.indent === 'true' || post.meta.indent === true;
+    const contentHtml = parseMarkdownForEmail(post.body, globalIndent);
     
     // Email HTML with full styling
     const emailHtml = `<!DOCTYPE html>
@@ -833,6 +920,9 @@ function generatePlainText(post) {
   text = text.replace(/^#{1,6}\s+/gm, '');
   text = text.replace(/^-{3,}$/gm, '---');
   text = text.replace(/^- /gm, '• ');
+  
+  // Strip indent markers (they don't apply to plain text)
+  text = text.replace(/^\{(indent|noindent|block|block2)\}\s*/gm, '');
   
   return `${post.meta.title}
 ${formatDate(post.meta.date)}
