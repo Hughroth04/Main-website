@@ -10,8 +10,8 @@ excerpt: "World Cup outreaches distributing 18,000 copies of Romans, the Kerrvil
 ## Public Evangelism and Public Evangelism Training
 
 :::gallery
-![World Cup outreach in Houston](/img/newsletters/july-august/world-cup-1.jpg "Handing out scripture at the World Cup outreach")
-![Team distributing tracts](/img/newsletters/july-august/world-cup-2.jpg "Team members sharing the Gospel")
+![World Cup outreach in Houston](/img/newsletters/july-august/world-cup-1.jpg)
+![Team distributing tracts](/img/newsletters/july-august/world-cup-2.jpg)
 :::
 
 We had our last few World Cup Outreaches in July, and they went great!
@@ -32,8 +32,8 @@ Thank you to the following Churches for Hosting outreaches:
 # The Kerrville Outreach
 
 :::gallery
-![Evangelism training session](/img/newsletters/july-august/kerrville-1.jpg "TKO evangelism training workshop")
-![Community outreach](/img/newsletters/july-august/kerrville-2.jpg "Sharing the Gospel in the Kerrville community")
+![Evangelism training session](/img/newsletters/july-august/kerrville-1.jpg)
+![Community outreach](/img/newsletters/july-august/kerrville-2.jpg)
 :::
 
 I was able to join Restoration Hill, a church plant in Kerrville, Texas, for their annual community outreach. Pastor Todd Haneline gave me the privilege of doing TKO's evangelism training.

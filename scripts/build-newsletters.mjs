@@ -38,7 +38,27 @@ function parseImage(imgMatch) {
   </figure>`;
 }
 
+// Render images as 2-up gallery rows
+// All photos display 2 side-by-side; odd/single photos render at half-width centered
+function renderImageGallery(images) {
+  if (images.length === 0) return '';
+  
+  const rows = [];
+  for (let i = 0; i < images.length; i += 2) {
+    const pair = images.slice(i, i + 2);
+    const isSingle = pair.length === 1;
+    const imgHtml = pair.map(img => 
+      `<figure class="gallery-item"><img src="${img.src}" alt="${img.alt}" loading="lazy" class="newsletter-img">${img.caption ? `<figcaption>${img.caption}</figcaption>` : ''}</figure>`
+    ).join('');
+    const className = isSingle ? 'newsletter-gallery newsletter-gallery-single' : 'newsletter-gallery';
+    rows.push(`<div class="${className}">${imgHtml}</div>`);
+  }
+  
+  return rows.join('\n');
+}
+
 // Parse gallery block (:::gallery ... :::)
+// Captions only show if explicitly provided via title syntax
 function parseGallery(content) {
   const images = [];
   const imgRegex = /!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g;
@@ -48,16 +68,48 @@ function parseGallery(content) {
     const alt = match[1] || '';
     const src = match[2];
     const title = match[3] || '';
-    images.push({ src, alt, caption: title || alt });
+    images.push({ src, alt, caption: title });
   }
   
-  if (images.length === 0) return '';
+  return renderImageGallery(images);
+}
+
+// Auto-group consecutive images into 2-up rows
+function autoGroupImages(md) {
+  const imgRegex = /!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g;
+  const lines = md.split('\n');
+  const result = [];
+  let imageBuffer = [];
   
-  const imgHtml = images.map(img => 
-    `<figure class="gallery-item"><img src="${img.src}" alt="${img.alt}" loading="lazy" class="newsletter-img">${img.caption ? `<figcaption>${img.caption}</figcaption>` : ''}</figure>`
-  ).join('');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    
+    // Check if line is just an image (possibly with whitespace)
+    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)$/);
+    
+    if (imgMatch) {
+      imageBuffer.push({
+        src: imgMatch[2],
+        alt: imgMatch[1] || '',
+        caption: imgMatch[3] || ''
+      });
+    } else {
+      // Flush image buffer if we have images
+      if (imageBuffer.length > 0) {
+        result.push(renderImageGallery(imageBuffer));
+        imageBuffer = [];
+      }
+      result.push(line);
+    }
+  }
   
-  return `<div class="newsletter-gallery newsletter-gallery-${images.length}">${imgHtml}</div>`;
+  // Flush remaining images
+  if (imageBuffer.length > 0) {
+    result.push(renderImageGallery(imageBuffer));
+  }
+  
+  return result.join('\n');
 }
 
 // Parse YouTube embed
@@ -81,11 +133,14 @@ function parseYouTube(md) {
 
 // Simple markdown parser - handles common markdown patterns
 function parseMarkdown(md) {
-  // First, process gallery blocks
+  // First, process explicit gallery blocks (:::gallery ... :::)
   md = md.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => parseGallery(content));
   
   // Process YouTube embeds
   md = parseYouTube(md);
+  
+  // Auto-group consecutive images into 2-up rows
+  md = autoGroupImages(md);
   
   let html = md
     // Escape HTML entities first (but not in already-processed HTML)
@@ -102,15 +157,6 @@ function parseMarkdown(md) {
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     // Links (but not images)
     .replace(/(?<!!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-  // Process standalone images (not in galleries)
-  html = html.replace(/!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g, (match, alt, src, title) => {
-    const caption = title || alt;
-    return `<figure class="newsletter-figure">
-    <img src="${src}" alt="${alt || ''}" loading="lazy" class="newsletter-img">
-    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
-  </figure>`;
-  });
 
   // Process unordered lists
   html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
@@ -299,7 +345,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=30">
+    <link rel="stylesheet" href="/styles/site.css?v=32">
 </head>
 <body>
     ${getNavHtml('newsletter')}
@@ -376,7 +422,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=30">
+    <link rel="stylesheet" href="/styles/site.css?v=32">
 </head>
 <body>
     ${getNavHtml('newsletters')}

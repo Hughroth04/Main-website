@@ -78,36 +78,60 @@ This generates:
 2. Add images to that folder (optimize to max ~1600px wide)
 3. Reference in Markdown using standard syntax
 
-### Single Image with Caption
+### Photo Layout Rules
+
+**All photos display at half-width (2-column grid), never full-width, at every screen size including mobile.** Photos never stack into a single column.
+
+- **Consecutive images** are automatically grouped into 2-up rows
+- **Single or odd photos** render at half-width, centered
+- **4:3 aspect ratio** with `object-fit: cover`
+- **Rounded corners** and subtle shadow
+- **Small gap** between photos in a row
+- **Captions off by default** — only shown if explicitly added
+
+### Basic Image Syntax
 
 ```markdown
-![Alt text](/img/newsletters/<slug>/image.jpg "Optional caption")
+![Alt text for accessibility](/img/newsletters/<slug>/image.jpg)
 ```
 
-If you include a title in quotes after the URL, it becomes the caption. Otherwise the alt text is used as the caption.
+To add a caption (optional):
 
-Images are:
-- Full-width within the content column
-- Lazy-loaded for performance
-- Rounded corners with subtle shadow
-- Responsive on mobile
+```markdown
+![Alt text](/img/newsletters/<slug>/image.jpg "This caption will be displayed")
+```
 
-### Photo Gallery (Multiple Images in a Row)
+### Two Photos Side by Side
 
-Use the `:::gallery` syntax to display 2-4 images side by side:
+Just put two images on consecutive lines — they automatically form a row:
+
+```markdown
+![First photo](/img/newsletters/slug/photo1.jpg)
+![Second photo](/img/newsletters/slug/photo2.jpg)
+```
+
+### Explicit Gallery Syntax
+
+You can also use `:::gallery` to group images (renders the same as consecutive images):
 
 ```markdown
 :::gallery
-![First image](/img/newsletters/slug/photo1.jpg "Caption for first")
-![Second image](/img/newsletters/slug/photo2.jpg "Caption for second")
+![First image](/img/newsletters/slug/photo1.jpg)
+![Second image](/img/newsletters/slug/photo2.jpg)
 :::
 ```
 
-Gallery images:
-- Display side-by-side on desktop (2-4 columns based on count)
-- Stack vertically on mobile
-- Cropped to consistent 4:3 aspect ratio
-- Each can have its own caption
+### Odd Number of Photos
+
+If you have an odd number of consecutive images, the last one renders at half-width, centered:
+
+```markdown
+![Photo 1](/img/newsletters/slug/photo1.jpg)
+![Photo 2](/img/newsletters/slug/photo2.jpg)
+![Photo 3](/img/newsletters/slug/photo3.jpg)
+```
+
+This creates: row of 2, then 1 centered below.
 
 ### YouTube Video Embed
 
