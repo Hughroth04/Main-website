@@ -15,6 +15,40 @@ function checkAuth(request, env) {
   return timingSafeEqual(auth.slice(7), env.NEWSLETTER_ADMIN_TOKEN);
 }
 
+// Ensure required tables exist (idempotent)
+async function ensureTables(db) {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS subscribers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      first_name TEXT,
+      last_name TEXT,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'active', 'unsubscribed', 'bounced')),
+      source TEXT NOT NULL DEFAULT 'site' CHECK(source IN ('mailchimp-import', 'site')),
+      token TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      confirmed_at TEXT,
+      unsubscribed_at TEXT
+    )
+  `).run();
+
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS newsletter_sends (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT NOT NULL,
+      mode TEXT NOT NULL CHECK(mode IN ('test', 'all')),
+      recipients INTEGER NOT NULL DEFAULT 0,
+      sent_at TEXT DEFAULT (datetime('now')),
+      resend_ids TEXT
+    )
+  `).run();
+
+  await db.prepare(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_all 
+    ON newsletter_sends(slug) WHERE mode = 'all'
+  `).run();
+}
+
 // POST /api/newsletter/send - Send newsletter to subscribers
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -41,6 +75,9 @@ export async function onRequestPost(context) {
   }
 
   try {
+    // Ensure tables exist before any database operations
+    await ensureTables(env.DB);
+
     const data = await request.json();
     const { slug, mode, to, force } = data;
 
@@ -217,8 +254,14 @@ export async function onRequestPost(context) {
       totalSent += batch.length;
     }
 
-    // Record successful send
-    await recordSend(env, slug, mode, totalSent, allResendIds);
+    // Record successful send - never fail after emails are sent
+    let recordError = null;
+    try {
+      await recordSend(env, slug, mode, totalSent, allResendIds);
+    } catch (err) {
+      console.error('Failed to record send (emails were sent successfully):', err);
+      recordError = err.message;
+    }
 
     return new Response(JSON.stringify({
       ok: true,
@@ -226,6 +269,7 @@ export async function onRequestPost(context) {
       mode,
       recipients: totalSent,
       resend_ids: allResendIds,
+      ...(recordError && { warning: `Emails sent but failed to record: ${recordError}` }),
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
