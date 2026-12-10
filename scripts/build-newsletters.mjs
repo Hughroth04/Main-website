@@ -21,13 +21,75 @@ const CONTENT_DIR = join(ROOT, 'content', 'newsletters');
 const OUTPUT_DIR = join(ROOT, 'newsletters');
 const SITEMAP_PATH = join(ROOT, 'sitemap.xml');
 
+// Parse a single image with optional title for caption
+// Format: ![alt](url "title") or ![alt](url)
+function parseImage(imgMatch) {
+  const match = imgMatch.match(/!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/);
+  if (!match) return imgMatch;
+  
+  const alt = match[1] || '';
+  const src = match[2];
+  const title = match[3] || '';
+  const caption = title || alt;
+  
+  return `<figure class="newsletter-figure">
+    <img src="${src}" alt="${alt}" loading="lazy" class="newsletter-img">
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+  </figure>`;
+}
+
+// Parse gallery block (:::gallery ... :::)
+function parseGallery(content) {
+  const images = [];
+  const imgRegex = /!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g;
+  let match;
+  
+  while ((match = imgRegex.exec(content)) !== null) {
+    const alt = match[1] || '';
+    const src = match[2];
+    const title = match[3] || '';
+    images.push({ src, alt, caption: title || alt });
+  }
+  
+  if (images.length === 0) return '';
+  
+  const imgHtml = images.map(img => 
+    `<figure class="gallery-item"><img src="${img.src}" alt="${img.alt}" loading="lazy" class="newsletter-img">${img.caption ? `<figcaption>${img.caption}</figcaption>` : ''}</figure>`
+  ).join('');
+  
+  return `<div class="newsletter-gallery newsletter-gallery-${images.length}">${imgHtml}</div>`;
+}
+
+// Parse YouTube embed
+// Format: {{youtube:VIDEO_ID}} or {{youtube:https://youtube.com/watch?v=VIDEO_ID}}
+function parseYouTube(md) {
+  return md.replace(/\{\{youtube:([^}]+)\}\}/g, (match, idOrUrl) => {
+    let videoId = idOrUrl.trim();
+    // Extract ID from URL if needed
+    if (videoId.includes('youtube.com') || videoId.includes('youtu.be')) {
+      const urlMatch = videoId.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (urlMatch) videoId = urlMatch[1];
+    }
+    return `<div class="newsletter-video">
+      <iframe src="https://www.youtube.com/embed/${videoId}?rel=0" 
+        title="YouTube video" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>`;
+  });
+}
+
 // Simple markdown parser - handles common markdown patterns
 function parseMarkdown(md) {
+  // First, process gallery blocks
+  md = md.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => parseGallery(content));
+  
+  // Process YouTube embeds
+  md = parseYouTube(md);
+  
   let html = md
-    // Escape HTML entities first
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+    // Escape HTML entities first (but not in already-processed HTML)
+    .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
     // Horizontal rules
     .replace(/^---+$/gm, '<hr>')
     // Headers
@@ -38,10 +100,17 @@ function parseMarkdown(md) {
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    // Images with lazy loading
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<figure class="newsletter-figure"><img src="$2" alt="$1" loading="lazy" class="newsletter-img"><figcaption>$1</figcaption></figure>');
+    // Links (but not images)
+    .replace(/(?<!!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+  // Process standalone images (not in galleries)
+  html = html.replace(/!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g, (match, alt, src, title) => {
+    const caption = title || alt;
+    return `<figure class="newsletter-figure">
+    <img src="${src}" alt="${alt || ''}" loading="lazy" class="newsletter-img">
+    ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+  </figure>`;
+  });
 
   // Process unordered lists
   html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
@@ -54,10 +123,15 @@ function parseMarkdown(md) {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
-    const isTag = /^<(h[1-6]|ul|li|hr|figure|blockquote)/.test(line) || 
-                  /^<\/(h[1-6]|ul|li|figure|blockquote)>/.test(line) ||
-                  line === '<hr>' ||
-                  line === '';
+    // Check if line starts with or is an HTML block element
+    const isBlockStart = /^<(h[1-6]|ul|li|hr|figure|blockquote|div|iframe|section)/.test(line);
+    const isBlockEnd = /^<\/(h[1-6]|ul|li|figure|blockquote|div|section)>/.test(line);
+    const isHr = line === '<hr>';
+    const isEmpty = line === '';
+    // Also check if line contains a complete block element
+    const isCompleteBlock = /^<div[^>]*>.*<\/div>$/.test(line) || /^<figure[^>]*>.*<\/figure>$/.test(line);
+    
+    const isTag = isBlockStart || isBlockEnd || isHr || isEmpty || isCompleteBlock;
 
     if (isTag) {
       if (inParagraph) {

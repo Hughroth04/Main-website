@@ -1,6 +1,6 @@
 ---
 title: "September-October Newsletter"
-date: 2026-10-15
+date: 2026-11-05
 cover: /img/logo1.png
 excerpt: "Work, studies, building an app, deputation, and big decisions—plus praises, prayer requests, and ministry next steps."
 ---

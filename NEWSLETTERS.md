@@ -75,10 +75,55 @@ This generates:
 ## Adding Images
 
 1. Create a folder: `img/newsletters/<slug>/`
-2. Add images to that folder
-3. Reference in Markdown: `![Alt text](/img/newsletters/<slug>/image.jpg)`
+2. Add images to that folder (optimize to max ~1600px wide)
+3. Reference in Markdown using standard syntax
 
-Images are lazy-loaded and responsive by default.
+### Single Image with Caption
+
+```markdown
+![Alt text](/img/newsletters/<slug>/image.jpg "Optional caption")
+```
+
+If you include a title in quotes after the URL, it becomes the caption. Otherwise the alt text is used as the caption.
+
+Images are:
+- Full-width within the content column
+- Lazy-loaded for performance
+- Rounded corners with subtle shadow
+- Responsive on mobile
+
+### Photo Gallery (Multiple Images in a Row)
+
+Use the `:::gallery` syntax to display 2-4 images side by side:
+
+```markdown
+:::gallery
+![First image](/img/newsletters/slug/photo1.jpg "Caption for first")
+![Second image](/img/newsletters/slug/photo2.jpg "Caption for second")
+:::
+```
+
+Gallery images:
+- Display side-by-side on desktop (2-4 columns based on count)
+- Stack vertically on mobile
+- Cropped to consistent 4:3 aspect ratio
+- Each can have its own caption
+
+### YouTube Video Embed
+
+Embed a YouTube video with:
+
+```markdown
+{{youtube:VIDEO_ID}}
+```
+
+Or use the full URL:
+
+```markdown
+{{youtube:https://www.youtube.com/watch?v=VIDEO_ID}}
+```
+
+The video will be responsive and maintain 16:9 aspect ratio.
 
 ## Styling
 
