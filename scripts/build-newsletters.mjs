@@ -849,7 +849,7 @@ function generateEmailFiles(posts) {
           </tr>
           <!-- Content -->
           <tr>
-            <td style="padding:0 30px 30px;color:#333;font-size:16px;line-height:1.7;">
+            <td style="padding:0 30px 30px;color:#333;font-size:16px;line-height:1.7;word-break:break-word;overflow-wrap:anywhere;">
               ${contentHtml}
             </td>
           </tr>

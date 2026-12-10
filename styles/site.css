@@ -2304,12 +2304,18 @@ h1, h2, h3, h4, h5, h6 {
     display: none;
 }
 
-/* Single/odd photo: half-width centered */
+/* Single/odd photo: half-width centered, natural aspect ratio (no crop) */
 .newsletter-gallery-single {
     grid-template-columns: 1fr;
     max-width: calc(50% - 6px);
     margin-left: auto;
     margin-right: auto;
+}
+
+.newsletter-gallery-single .gallery-item img {
+    aspect-ratio: auto;
+    object-fit: contain;
+    height: auto;
 }
 
 @media screen and (max-width: 480px) {
