@@ -51,16 +51,20 @@ function absoluteUrl(url) {
 }
 
 // Render images as email-friendly 2-column HTML table (single line to avoid paragraph wrapping)
+// Images fill their cells (width:100%), cells are 50% each with small gap, photos never stack
 function renderImageTableForEmail(images) {
   if (images.length === 0) return '';
   
+  const imgStyle = 'display:block;width:100%;max-width:100%;height:auto;border-radius:8px;';
   const rows = [];
   for (let i = 0; i < images.length; i += 2) {
     const pair = images.slice(i, i + 2);
     if (pair.length === 2) {
-      rows.push(`<tr><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[1].src)}" alt="${escapeXml(pair[1].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td></tr>`);
+      // Two images side by side, each filling half the width with small gap
+      rows.push(`<tr><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[1].src)}" alt="${escapeXml(pair[1].alt)}" width="100%" style="${imgStyle}"></td></tr>`);
     } else {
-      rows.push(`<tr><td colspan="2" style="text-align:center;padding:4px;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td></tr>`);
+      // Single/odd image: half-width centered (using nested table to maintain 50% width)
+      rows.push(`<tr><td colspan="2" align="center" style="padding:4px;"><table cellpadding="0" cellspacing="0" border="0" width="50%" style="margin:0 auto;"><tr><td><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="100%" style="${imgStyle}"></td></tr></table></td></tr>`);
     }
   }
   
@@ -727,7 +731,7 @@ function generateEmailFiles(posts) {
   <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f5f5;padding:20px 0;">
     <tr>
       <td align="center">
-        <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;">
           <!-- Header -->
           <tr>
             <td style="background:#4a90a4;padding:30px;text-align:center;">

@@ -186,7 +186,7 @@ async function sendConfirmationEmail(env, email, firstName, token) {
   <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f5f5;padding:20px 0;">
     <tr>
       <td align="center">
-        <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;">
           <tr>
             <td style="background:#4a90a4;padding:30px;text-align:center;">
               <img src="https://hughroth.com/img/logo1.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
