@@ -9,6 +9,21 @@ This site includes a static newsletter/blog system. Newsletters are written in M
 3. **Commit and push** to main
 4. The GitHub Action automatically builds the HTML and commits it
 
+## RSS Feed
+
+An RSS 2.0 feed is automatically generated at `/newsletters/feed.xml` for use with:
+- RSS readers
+- Mailchimp RSS-to-email campaigns
+- Other syndication services
+
+The feed includes:
+- Full post content (HTML) with absolute image URLs
+- 2-column table layout for images (email-client compatible)
+- Cover image as enclosure/media:content
+- RFC 822 dates for proper sorting
+
+**Feed URL:** https://hughroth.com/newsletters/feed.xml
+
 ## File Structure
 
 ```
