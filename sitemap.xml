@@ -16,4 +16,16 @@
     <loc>https://hughroth.com/southcentralobp.html</loc>
     <priority>0.8</priority>
   </url>
+                        <url>
+    <loc>https://hughroth.com/newsletters/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/newsletters/september-october.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/newsletters/july-august.html</loc>
+    <priority>0.6</priority>
+  </url>
 </urlset>
