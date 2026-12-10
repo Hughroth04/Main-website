@@ -20,6 +20,161 @@ const ROOT = join(__dirname, '..');
 const CONTENT_DIR = join(ROOT, 'content', 'newsletters');
 const OUTPUT_DIR = join(ROOT, 'newsletters');
 const SITEMAP_PATH = join(ROOT, 'sitemap.xml');
+const SITE_URL = 'https://hughroth.com';
+
+// Convert date to RFC 822 format for RSS
+function toRFC822(dateStr) {
+  const date = new Date(dateStr);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const day = days[date.getUTCDay()];
+  const dd = String(date.getUTCDate()).padStart(2, '0');
+  const mon = months[date.getUTCMonth()];
+  const yyyy = date.getUTCFullYear();
+  return `${day}, ${dd} ${mon} ${yyyy} 00:00:00 +0000`;
+}
+
+// Escape XML special characters
+function escapeXml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+// Make URL absolute
+function absoluteUrl(url) {
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  return SITE_URL + (url.startsWith('/') ? url : '/' + url);
+}
+
+// Render images as email-friendly 2-column HTML table (single line to avoid paragraph wrapping)
+function renderImageTableForEmail(images) {
+  if (images.length === 0) return '';
+  
+  const rows = [];
+  for (let i = 0; i < images.length; i += 2) {
+    const pair = images.slice(i, i + 2);
+    if (pair.length === 2) {
+      rows.push(`<tr><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td><td style="width:50%;padding:4px;vertical-align:top;"><img src="${absoluteUrl(pair[1].src)}" alt="${escapeXml(pair[1].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td></tr>`);
+    } else {
+      rows.push(`<tr><td colspan="2" style="text-align:center;padding:4px;"><img src="${absoluteUrl(pair[0].src)}" alt="${escapeXml(pair[0].alt)}" width="50%" style="max-width:100%;height:auto;border-radius:8px;"></td></tr>`);
+    }
+  }
+  
+  return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0;">${rows.join('')}</table>`;
+}
+
+// Parse gallery block for email (table layout)
+function parseGalleryForEmail(content) {
+  const images = [];
+  const imgRegex = /!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)/g;
+  let match;
+  
+  while ((match = imgRegex.exec(content)) !== null) {
+    images.push({ src: match[2], alt: match[1] || '' });
+  }
+  
+  return renderImageTableForEmail(images);
+}
+
+// Auto-group consecutive images for email (table layout)
+function autoGroupImagesForEmail(md) {
+  const lines = md.split('\n');
+  const result = [];
+  let imageBuffer = [];
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)"]+)(?:\s+"([^"]*)")?\)$/);
+    
+    if (imgMatch) {
+      imageBuffer.push({ src: imgMatch[2], alt: imgMatch[1] || '' });
+    } else {
+      if (imageBuffer.length > 0) {
+        result.push(renderImageTableForEmail(imageBuffer));
+        imageBuffer = [];
+      }
+      result.push(line);
+    }
+  }
+  
+  if (imageBuffer.length > 0) {
+    result.push(renderImageTableForEmail(imageBuffer));
+  }
+  
+  return result.join('\n');
+}
+
+// Parse markdown for email/RSS (uses tables for images, absolute URLs)
+function parseMarkdownForEmail(md) {
+  // Process gallery blocks with table layout
+  md = md.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => parseGalleryForEmail(content));
+  
+  // Process YouTube embeds as links (can't embed in email)
+  md = md.replace(/\{\{youtube:([^}]+)\}\}/g, (match, idOrUrl) => {
+    let videoId = idOrUrl.trim();
+    if (videoId.includes('youtube.com') || videoId.includes('youtu.be')) {
+      const urlMatch = videoId.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (urlMatch) videoId = urlMatch[1];
+    }
+    return `<p><a href="https://www.youtube.com/watch?v=${videoId}">Watch video on YouTube</a></p>`;
+  });
+  
+  // Auto-group consecutive images with table layout
+  md = autoGroupImagesForEmail(md);
+  
+  let html = md
+    .replace(/&(?![a-zA-Z]+;|#\d+;)/g, '&amp;')
+    .replace(/^---+$/gm, '<hr>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/(?<!!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+  // Process lists
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+
+  // Process paragraphs
+  const lines = html.split('\n');
+  const processed = [];
+  let inParagraph = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const isBlockStart = /^<(h[1-6]|ul|li|hr|figure|blockquote|div|table|iframe|section)/.test(line);
+    const isBlockEnd = /^<\/(h[1-6]|ul|li|figure|blockquote|div|table|section)>/.test(line);
+    const isHr = line === '<hr>';
+    const isEmpty = line === '';
+    const isCompleteBlock = /^<(div|figure|table)[^>]*>[\s\S]*<\/(div|figure|table)>$/.test(line);
+    
+    const isTag = isBlockStart || isBlockEnd || isHr || isEmpty || isCompleteBlock;
+
+    if (isTag) {
+      if (inParagraph) {
+        processed.push('</p>');
+        inParagraph = false;
+      }
+      if (line) processed.push(line);
+    } else {
+      if (!inParagraph) {
+        processed.push('<p>');
+        inParagraph = true;
+      }
+      processed.push(line);
+    }
+  }
+  if (inParagraph) processed.push('</p>');
+
+  return processed.join('\n').replace(/<p>\s*<\/p>/g, '');
+}
 
 // Parse a single image with optional title for caption
 // Format: ![alt](url "title") or ![alt](url)
@@ -346,6 +501,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="stylesheet" href="/styles/site.css?v=32">
+    <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
     ${getNavHtml('newsletter')}
@@ -423,6 +579,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="stylesheet" href="/styles/site.css?v=32">
+    <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
     ${getNavHtml('newsletters')}
@@ -470,6 +627,54 @@ function updateSitemap(posts) {
   
   writeFileSync(SITEMAP_PATH, sitemap);
   console.log('Updated sitemap.xml');
+}
+
+// Generate RSS 2.0 feed
+function generateRssFeed(posts) {
+  const items = posts.map(post => {
+    const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
+    const coverUrl = post.meta.cover ? absoluteUrl(post.meta.cover) : null;
+    const contentHtml = parseMarkdownForEmail(post.body);
+    
+    // Build item XML
+    let item = `    <item>
+      <title>${escapeXml(post.meta.title)}</title>
+      <link>${postUrl}</link>
+      <guid isPermaLink="true">${postUrl}</guid>
+      <pubDate>${toRFC822(post.meta.date)}</pubDate>
+      <description>${escapeXml(post.meta.excerpt || post.meta.title)}</description>
+      <content:encoded><![CDATA[${contentHtml}]]></content:encoded>`;
+    
+    // Add enclosure for cover image if present
+    if (coverUrl) {
+      item += `
+      <enclosure url="${coverUrl}" type="image/jpeg" length="0" />
+      <media:content url="${coverUrl}" medium="image" />`;
+    }
+    
+    item += `
+    </item>`;
+    return item;
+  }).join('\n');
+
+  const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" 
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:media="http://search.yahoo.com/mrss/"
+  xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Outreach Bible Project - Hugh Roth Newsletter</title>
+    <link>${SITE_URL}/newsletters/</link>
+    <description>Testimonies, devotionals, prayer requests, and ministry updates from Hugh Roth and the South-Central Outreach Bible Project.</description>
+    <language>en-us</language>
+    <lastBuildDate>${toRFC822(new Date().toISOString())}</lastBuildDate>
+    <atom:link href="${SITE_URL}/newsletters/feed.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>`;
+
+  writeFileSync(join(OUTPUT_DIR, 'feed.xml'), rss);
+  console.log('Generated: newsletters/feed.xml');
 }
 
 // Main build function
@@ -526,6 +731,9 @@ function build() {
 
   // Update sitemap
   updateSitemap(posts);
+
+  // Generate RSS feed
+  generateRssFeed(posts);
 
   console.log(`\nBuild complete! Generated ${posts.length} newsletter(s).`);
 }
