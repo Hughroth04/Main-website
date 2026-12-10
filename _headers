@@ -1,5 +1,2 @@
-# Cloudflare Pages headers
-# https://developers.cloudflare.com/pages/configuration/headers/
-
 /newsletters/feed.xml
-  Content-Type: application/rss+xml; charset=utf-8
+  Content-Type: application/rss+xml
