@@ -427,7 +427,7 @@ function getFooterHtml() {
             <div class="footer-newsletter">
                 <p class="footer-newsletter-heading">Receive Testimonies, Devotionals &amp; Prayer Requests</p>
                 <p class="footer-newsletter-subtext">A short update every other month. No spam.</p>
-                <form class="footer-newsletter-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank">
+                <form class="footer-newsletter-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank" data-newsletter-form>
                     <input type="email" name="EMAIL" placeholder="Your email" required>
                     <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
                     <button type="submit">Subscribe</button>
@@ -467,7 +467,7 @@ function getNewsletterSignupHtml() {
         <div class="newsletter-signup-inner">
             <h2>Receive Testimonies, Devotionals &amp; Prayer Requests</h2>
             <p>A short update every other month: what God is doing on the streets, how to pray, and where we're headed next. No spam.</p>
-            <form class="newsletter-signup-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank">
+            <form class="newsletter-signup-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank" data-newsletter-form>
                 <input type="email" name="EMAIL" placeholder="Your email address" required>
                 <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
                 <button type="submit">Subscribe</button>
@@ -535,6 +535,7 @@ function generatePostHtml(post, prevPost, nextPost) {
 
     <script src="/scripts/nav.js"></script>
     <script src="/scripts/track.js"></script>
+    <script src="/scripts/newsletter-subscribe.js"></script>
 </body>
 </html>`;
 }
@@ -584,6 +585,31 @@ function generateIndexHtml(posts) {
 <body>
     ${getNavHtml('newsletters')}
 
+    <div id="subscription-banner" style="display:none;max-width:700px;margin:20px auto;padding:15px 20px;border-radius:8px;text-align:center;"></div>
+    <script>
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var status = params.get('subscribed');
+      if (!status) return;
+      var banner = document.getElementById('subscription-banner');
+      var messages = {
+        '1': { text: 'Thanks for confirming! You\\'re now subscribed to the newsletter.', bg: '#d4edda', color: '#155724' },
+        'already': { text: 'You\\'re already subscribed to the newsletter.', bg: '#d1ecf1', color: '#0c5460' },
+        'resubscribed': { text: 'Welcome back! You\\'ve been resubscribed to the newsletter.', bg: '#d4edda', color: '#155724' },
+        'invalid': { text: 'That confirmation link is invalid or expired.', bg: '#f8d7da', color: '#721c24' },
+        'error': { text: 'Something went wrong. Please try again or contact us.', bg: '#f8d7da', color: '#721c24' }
+      };
+      var msg = messages[status];
+      if (msg) {
+        banner.textContent = msg.text;
+        banner.style.background = msg.bg;
+        banner.style.color = msg.color;
+        banner.style.display = 'block';
+        history.replaceState(null, '', window.location.pathname);
+      }
+    })();
+    </script>
+
     <section class="newsletter-index">
         <header class="newsletter-index-header">
             <h1 class="newsletter-index-title">Newsletters</h1>
@@ -600,6 +626,7 @@ ${postCards}
 
     <script src="/scripts/nav.js"></script>
     <script src="/scripts/track.js"></script>
+    <script src="/scripts/newsletter-subscribe.js"></script>
 </body>
 </html>`;
 }
@@ -677,6 +704,154 @@ ${items}
   console.log('Generated: newsletters/feed.xml');
 }
 
+// Generate email-safe HTML and plain text files for Resend sending
+function generateEmailFiles(posts) {
+  const emailDir = join(OUTPUT_DIR, 'email');
+  if (!existsSync(emailDir)) {
+    mkdirSync(emailDir, { recursive: true });
+  }
+
+  posts.forEach(post => {
+    const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
+    const contentHtml = parseMarkdownForEmail(post.body);
+    
+    // Email HTML with full styling
+    const emailHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeXml(post.meta.title)}</title>
+</head>
+<body style="margin:0;padding:0;font-family:Georgia,'Times New Roman',serif;background:#f5f5f5;">
+  <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f5f5;padding:20px 0;">
+    <tr>
+      <td align="center">
+        <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background:#4a90a4;padding:30px;text-align:center;">
+              <a href="${SITE_URL}">
+                <img src="${SITE_URL}/img/logo1.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
+              </a>
+            </td>
+          </tr>
+          <!-- Title -->
+          <tr>
+            <td style="padding:30px 30px 10px;text-align:center;">
+              <h1 style="font-family:Lora,Georgia,serif;color:#333;margin:0;font-size:28px;line-height:1.3;">${escapeXml(post.meta.title)}</h1>
+              <p style="color:#888;font-size:14px;margin:10px 0 0;">${formatDate(post.meta.date)}</p>
+            </td>
+          </tr>
+          <!-- View on web link -->
+          <tr>
+            <td style="padding:0 30px 20px;text-align:center;">
+              <a href="${postUrl}" style="color:#4a90a4;font-size:14px;">View on the web &rarr;</a>
+            </td>
+          </tr>
+          <!-- Content -->
+          <tr>
+            <td style="padding:0 30px 30px;color:#333;font-size:16px;line-height:1.7;">
+              ${contentHtml}
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f9f9f9;padding:30px;text-align:center;border-top:1px solid #eee;">
+              <p style="color:#555;font-size:14px;margin:0 0 15px;line-height:1.5;">
+                <strong>Outreach Bible Project</strong><br>
+                A ministry of Alvin Missionary Baptist Church
+              </p>
+              <p style="color:#888;font-size:12px;margin:0 0 10px;">
+                Alvin Missionary Baptist Church<br>
+                Alvin, TX 77511
+              </p>
+              <p style="color:#888;font-size:12px;margin:0 0 15px;line-height:1.5;">
+                You're receiving this because you subscribed to updates from Hugh Roth and the Outreach Bible Project.
+              </p>
+              <p style="margin:0;">
+                <a href="{{UNSUBSCRIBE_URL}}" style="color:#888;font-size:12px;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+    // Plain text version
+    const plainText = generatePlainText(post);
+
+    writeFileSync(join(emailDir, `${post.slug}.html`), emailHtml);
+    writeFileSync(join(emailDir, `${post.slug}.txt`), plainText);
+    console.log(`Generated: newsletters/email/${post.slug}.html + .txt`);
+  });
+}
+
+// Generate plain text version of newsletter
+function generatePlainText(post) {
+  const postUrl = `${SITE_URL}/newsletters/${post.slug}.html`;
+  let text = post.body;
+  
+  // Remove gallery blocks, keep image references
+  text = text.replace(/:::gallery\n([\s\S]*?):::/g, (match, content) => {
+    const imgs = content.match(/!\[([^\]]*)\]\(([^)]+)\)/g) || [];
+    return imgs.map(img => {
+      const m = img.match(/!\[([^\]]*)\]\(([^)]+)\)/);
+      return m ? `[Image: ${m[1] || 'Photo'}] ${absoluteUrl(m[2])}` : '';
+    }).join('\n');
+  });
+  
+  // Convert YouTube embeds to links
+  text = text.replace(/\{\{youtube:([^}]+)\}\}/g, (match, idOrUrl) => {
+    let videoId = idOrUrl.trim();
+    if (videoId.includes('youtube.com') || videoId.includes('youtu.be')) {
+      const urlMatch = videoId.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (urlMatch) videoId = urlMatch[1];
+    }
+    return `Watch video: https://www.youtube.com/watch?v=${videoId}`;
+  });
+  
+  // Convert markdown images to text
+  text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, url) => {
+    return `[Image: ${alt || 'Photo'}] ${absoluteUrl(url)}`;
+  });
+  
+  // Convert links to text with URLs
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)');
+  
+  // Remove markdown formatting
+  text = text.replace(/\*\*\*(.+?)\*\*\*/g, '$1');
+  text = text.replace(/\*\*(.+?)\*\*/g, '$1');
+  text = text.replace(/\*(.+?)\*/g, '$1');
+  text = text.replace(/^#{1,6}\s+/gm, '');
+  text = text.replace(/^-{3,}$/gm, '---');
+  text = text.replace(/^- /gm, '• ');
+  
+  return `${post.meta.title}
+${formatDate(post.meta.date)}
+
+View on the web: ${postUrl}
+
+${'='.repeat(50)}
+
+${text.trim()}
+
+${'='.repeat(50)}
+
+Outreach Bible Project
+A ministry of Alvin Missionary Baptist Church
+
+Alvin Missionary Baptist Church
+Alvin, TX 77511
+
+You're receiving this because you subscribed to updates from Hugh Roth and the Outreach Bible Project.
+
+Unsubscribe: {{UNSUBSCRIBE_URL}}`;
+}
+
 // Main build function
 function build() {
   console.log('Building newsletters...\n');
@@ -734,6 +909,9 @@ function build() {
 
   // Generate RSS feed
   generateRssFeed(posts);
+
+  // Generate email-safe HTML and plain text files
+  generateEmailFiles(posts);
 
   console.log(`\nBuild complete! Generated ${posts.length} newsletter(s).`);
 }
