@@ -16,7 +16,7 @@
     <loc>https://hughroth.com/southcentralobp.html</loc>
     <priority>0.8</priority>
   </url>
-                                                                                                                                                                                          <url>
+                                                                                                                                                                                                <url>
     <loc>https://hughroth.com/newsletters/</loc>
     <priority>0.8</priority>
   </url>
@@ -26,6 +26,18 @@
   </url>
   <url>
     <loc>https://hughroth.com/newsletters/july-august.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/newsletters/may-june.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/newsletters/world-cup-outreach.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/newsletters/march-april.html</loc>
     <priority>0.6</priority>
   </url>
 </urlset>
