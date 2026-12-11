@@ -844,6 +844,78 @@ ${postCards}
 </html>`;
 }
 
+// Update _redirects file with latest newsletter redirect
+function updateRedirects(newestSlug) {
+  const redirectsPath = join(ROOT, '_redirects');
+  
+  // Read existing redirects if any
+  let content = '';
+  if (existsSync(redirectsPath)) {
+    content = readFileSync(redirectsPath, 'utf8');
+    // Remove existing /newsletters/latest line
+    content = content.replace(/^\/newsletters\/latest\s+.*$/gm, '').trim();
+  }
+  
+  // Add the latest redirect
+  const latestRedirect = `/newsletters/latest /newsletters/${newestSlug}.html 302`;
+  content = content ? `${content}\n${latestRedirect}\n` : `${latestRedirect}\n`;
+  
+  writeFileSync(redirectsPath, content);
+  console.log(`Updated _redirects: /newsletters/latest -> /newsletters/${newestSlug}.html`);
+}
+
+// Update "Read the latest issue" links in HTML files to use internal URL
+function updateLatestIssueLinks() {
+  const htmlFiles = [
+    'index.html',
+    'about.html', 
+    'youtube.html',
+    'southcentralobp.html',
+    'invite.html',
+    '404.html'
+  ];
+  
+  // Pattern to match Mailchimp "latest issue" links
+  const mailchimpPattern = /href="https:\/\/(mailchi\.mp|us\d+\.campaign-archive\.com)[^"]*"([^>]*data-track="newsletter_pdf")/g;
+  
+  let updated = 0;
+  htmlFiles.forEach(file => {
+    const filePath = join(ROOT, file);
+    if (!existsSync(filePath)) return;
+    
+    let content = readFileSync(filePath, 'utf8');
+    const originalContent = content;
+    
+    // Replace Mailchimp links with internal /newsletters/latest
+    // Also update data-track from newsletter_pdf to newsletter_latest
+    content = content.replace(
+      mailchimpPattern,
+      'href="/newsletters/latest"$2'
+    );
+    
+    // Update data-track attribute
+    content = content.replace(
+      /data-track="newsletter_pdf"/g,
+      'data-track="newsletter_latest"'
+    );
+    
+    // Remove target="_blank" rel="noopener noreferrer" from these links since they're now internal
+    content = content.replace(
+      /href="\/newsletters\/latest"([^>]*) target="_blank" rel="noopener noreferrer"/g,
+      'href="/newsletters/latest"$1'
+    );
+    
+    if (content !== originalContent) {
+      writeFileSync(filePath, content);
+      updated++;
+    }
+  });
+  
+  if (updated > 0) {
+    console.log(`Updated "Read the latest issue" links in ${updated} file(s)`);
+  }
+}
+
 // Update sitemap.xml
 function updateSitemap(posts) {
   let sitemap = readFileSync(SITEMAP_PATH, 'utf8');
@@ -1141,6 +1213,12 @@ async function build() {
 
   // Update sitemap
   updateSitemap(posts);
+
+  // Update _redirects with latest newsletter
+  if (posts.length > 0) {
+    updateRedirects(posts[0].slug);
+    updateLatestIssueLinks();
+  }
 
   // Generate RSS feed
   generateRssFeed(posts);
