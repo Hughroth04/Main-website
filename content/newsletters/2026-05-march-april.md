@@ -1,17 +1,11 @@
 ---
 title: "March-April Newsletter"
 date: 2026-05-14
-cover: /img/newsletters/march-april/world-cup-promo-1.jpg
+cover: /img/newsletters/march-april/equipping-conf-1.jpg
 excerpt: "Summer World Cup outreach opportunity, a season of equipping, Italy reports, and moving back to Alvin."
 ---
 
 # Summer Outreach Opportunity Near You!
-
-:::gallery
-![World Cup outreach promotion](/img/newsletters/march-april/world-cup-promo-1.jpg)
-![World Cup participants](/img/newsletters/march-april/world-cup-promo-2.jpg)
-![World Cup event](/img/newsletters/march-april/world-cup-promo-3.jpg)
-:::
 
 Imagine if you could send your entire church to serve the people of nine different nations at the same time for only $30 per person. It would be silly not to preach the Gospel to so many people for such a small price, right?
 
@@ -24,8 +18,9 @@ We are organizing six different outreaches in Houston as well as three in Arling
 # A Season of Equipping!
 
 :::gallery
-![Equipped to Serve Conference](/img/newsletters/march-april/equipping-1.jpg)
-![Missionary Training Ministry](/img/newsletters/march-april/equipping-2.jpg)
+![Equipped to Serve Conference](/img/newsletters/march-april/equipping-conf-1.jpg)
+![Missionary Training Ministry](/img/newsletters/march-april/equipping-conf-2.jpg)
+![Training session](/img/newsletters/march-april/equipping-conf-3.jpg)
 :::
 
 Right now we are in a season of equipping, and will continue to be for a couple of years. A reflection of March makes that extremely clear! I was blessed to attend Texas Baptist's Equipped to Serve Conference, then attend Module number four of Missionary Training Ministry, hosted by Sublett Road Baptist Church. Allison could not join me but we are planning to walk through their DNA program together over the next two years, which is an additional time of equipping on top of their standard modules.
@@ -37,10 +32,13 @@ Right now, we are planning to spend the next two years focusing on building our 
 # Italy Reports & World Cup Preparations
 
 :::gallery
-![Italy outreach report](/img/newsletters/march-april/italy-reports-1.jpg)
-![Sharing ministry work](/img/newsletters/march-april/italy-reports-2.jpg)
-![Church visit](/img/newsletters/march-april/italy-reports-3.jpg)
-![Planning World Cup outreach](/img/newsletters/march-april/italy-reports-4.jpg)
+![Italy outreach report](/img/newsletters/march-april/italy-1.jpg)
+![Sharing ministry work](/img/newsletters/march-april/italy-2.jpg)
+:::
+
+:::gallery
+![Church visit](/img/newsletters/march-april/italy-3.jpg)
+![Planning World Cup outreach](/img/newsletters/march-april/italy-4.jpg)
 :::
 
 After taking a couple weeks to decompress and process our outreach to Milan, Italy, we spent every weekend between the end of March and April giving reports at our supporting churches and sharing how to get involved with the Outreach Bible Project this summer. While I was in Arlington for the Missionary Training Ministry, Pastor Jonathon Smith took me on a little tour and we made plans for our Arlington World Cup Outreach this summer. One more exciting thing that took place toward the end of March was Komer West's surrender to Deaconship. Komer and Kelly West attended our Italy Outreach and came home surrendering to God's will in their life. I am grateful to have seen their growth on this trip and was excited to see the outreach play a role in God pushing them to their next step of faithfulness.
@@ -50,8 +48,13 @@ After taking a couple weeks to decompress and process our outreach to Milan, Ita
 # Equipping Churches and Seeing God's Will Done
 
 :::gallery
-![Speaking to churches](/img/newsletters/march-april/churches-1.jpg)
-![Ordination ceremony](/img/newsletters/march-april/churches-2.jpg)
+![Speaking to youth](/img/newsletters/march-april/churches-eq-1.jpg)
+![Evangelism workshop](/img/newsletters/march-april/churches-eq-2.jpg)
+:::
+
+:::gallery
+![Church members praying](/img/newsletters/march-april/churches-eq-3.jpg)
+![Ordination ceremony](/img/newsletters/march-april/churches-eq-4.jpg)
 :::
 
 April was similar to March because we visited churches every weekend, sharing reports on our Olympic Outreach as well as what to expect for this summer's World Cup Outreaches. Within April I was given the opportunity to spend some time with the youth at Flatwoods Baptist Church in Mountain View, AK, where we discussed what it means to be an evangelist. The very next week I led a Wednesday night evangelism workshop at Ebenezer Baptist which was a huge success. In the picture to the far right you can see church members praying for each other. We also shared our testimonies and exercised sharing the Gospel.
@@ -63,12 +66,12 @@ Toward the end of April, my dear friend Teruha Tokuchi was ordained by his sendi
 # The Move Back to Alvin
 
 :::gallery-single
-![Moving to new home](/img/newsletters/march-april/alvin-move-1.jpg)
+![Family visiting on Mother's Day](/img/newsletters/march-april/alvin-move-1.jpg)
 :::
 
 :::gallery
-![Family visiting](/img/newsletters/march-april/alvin-move-2.jpg)
-![New couch in home](/img/newsletters/march-april/alvin-move-3.jpg)
+![New couch in home](/img/newsletters/march-april/alvin-move-2.jpg)
+![Spending time with family](/img/newsletters/march-april/alvin-move-3.jpg)
 :::
 
 As you may know, I moved on campus at Texas Baptist in Henderson, TX two years ago and this is where Allison and I lived for the first few months of our marriage, but we just now moved back down to Alvin and I will be finishing up my degree online. While this happened in the first week of May, I felt that this would be a very important part of the report that could not wait until the end of June.

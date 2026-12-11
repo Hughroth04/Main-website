@@ -1,14 +1,15 @@
 ---
 title: "May-June Newsletter"
 date: 2026-07-10
-cover: /img/newsletters/may-june/distribution-1.jpg
+cover: /img/newsletters/may-june/scripture-1.jpg
 excerpt: "A new home and routine in Alvin, World Cup scripture distribution, and lessons learned in leadership."
 ---
 
 # A New Home and a New Routine
 
-:::gallery-single
+:::gallery
 ![New home in Alvin](/img/newsletters/may-june/new-home.jpg)
+![Settling in](/img/newsletters/may-june/new-routine-2.jpg)
 :::
 
 After another successful semester at Texas Baptist, we made the move back to Alvin. To read more on this transition, take a look at our previous newsletter.
@@ -22,9 +23,13 @@ May was a chaotic month that consisted of three things: Unpacking boxes, prepari
 # Scripture Distribution and Divine Appointments
 
 :::gallery
-![Distributing Scripture](/img/newsletters/may-june/distribution-1.jpg)
-![Outreach participants](/img/newsletters/may-june/distribution-2.jpg)
-![Street evangelism](/img/newsletters/may-june/distribution-3.jpg)
+![Distributing Scripture](/img/newsletters/may-june/scripture-1.jpg)
+![Outreach participants](/img/newsletters/may-june/scripture-2.jpg)
+:::
+
+:::gallery
+![Street evangelism](/img/newsletters/may-june/scripture-3.jpg)
+![Team sharing the Gospel](/img/newsletters/may-june/scripture-4.jpg)
 :::
 
 There is no lens big enough to capture the ways God has moved and will continue to move through these World Cup Outreaches, but these pictures will do. I will get to the numbers, but first I want to express my extreme gratitude for the churches who have hosted and visitors who have participated. Thank you for your prayers, encouragement, and participation. God is answering your prayers in ways we can see now and in ways we will not see until we are gathered together in heaven.
@@ -36,11 +41,6 @@ Please be praying for the way God uses this Scripture to change lives for eterni
 ---
 
 # What Happens When You Put a Twenty-One Year Old In Charge?
-
-:::gallery
-![Leading the outreach](/img/newsletters/may-june/leadership-1.jpg)
-![Team coordination](/img/newsletters/may-june/leadership-2.jpg)
-:::
 
 Guys, I am going to be honest… I have no idea what I am doing, which is why I want to share with you what God and many selfless servants have been teaching me through the past couple of months.
 
