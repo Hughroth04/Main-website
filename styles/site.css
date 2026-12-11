@@ -2482,6 +2482,8 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .newsletter-signup-form input[type="email"] {
+        flex: 0 0 auto;
+        height: 48px;
         max-width: none;
     }
 }
