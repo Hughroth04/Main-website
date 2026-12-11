@@ -76,6 +76,48 @@ export async function onRequestGet(context) {
       CREATE INDEX IF NOT EXISTS idx_invite_requests_created_at ON invite_requests(created_at)
     `).run();
 
+    // Newsletter subscribers table
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS subscribers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        first_name TEXT,
+        last_name TEXT,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'active', 'unsubscribed', 'bounced')),
+        source TEXT NOT NULL DEFAULT 'site' CHECK(source IN ('mailchimp-import', 'site')),
+        token TEXT NOT NULL,
+        created_at TEXT DEFAULT (datetime('now')),
+        confirmed_at TEXT,
+        unsubscribed_at TEXT
+      )
+    `).run();
+
+    await env.DB.prepare(`
+      CREATE INDEX IF NOT EXISTS idx_subscribers_status ON subscribers(status)
+    `).run();
+
+    await env.DB.prepare(`
+      CREATE INDEX IF NOT EXISTS idx_subscribers_token ON subscribers(token)
+    `).run();
+
+    // Newsletter sends table
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS newsletter_sends (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL,
+        mode TEXT NOT NULL CHECK(mode IN ('test', 'all')),
+        recipients INTEGER NOT NULL DEFAULT 0,
+        sent_at TEXT DEFAULT (datetime('now')),
+        resend_ids TEXT
+      )
+    `).run();
+
+    // Unique constraint: mode 'all' can only succeed once per slug (unless force=true bypasses this in code)
+    await env.DB.prepare(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_all 
+      ON newsletter_sends(slug) WHERE mode = 'all'
+    `).run();
+
     return new Response(JSON.stringify({ ok: true, message: 'Database initialized' }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },

@@ -1,0 +1,12 @@
+{
+  "name": "hughroth-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:newsletters": "node scripts/build-newsletters.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}

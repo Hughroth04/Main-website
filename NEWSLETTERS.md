@@ -67,6 +67,7 @@ Write standard Markdown. Images use standard syntax:
 | `date` | Yes | Publication date (YYYY-MM-DD) |
 | `cover` | No | Cover image for social sharing (defaults to OBP logo) |
 | `excerpt` | No | Short description for the list page |
+| `indent` | No | Set to `true` for first-line paragraph indentation (2em) |
 
 ### Slug Naming
 
@@ -163,6 +164,77 @@ Or use the full URL:
 ```
 
 The video will be responsive and maintain 16:9 aspect ratio.
+
+### Paragraph Indentation
+
+For newsletters written in Word where paragraph indentation matters, the system supports both global and per-paragraph indentation control.
+
+#### Global Indentation (front matter)
+
+Add `indent: true` to the front matter to give all body paragraphs a 2em first-line indent:
+
+```markdown
+---
+title: "My Newsletter"
+date: 2026-01-15
+indent: true
+---
+```
+
+With global indent enabled:
+- All paragraphs get a first-line indent of 2em
+- The first paragraph after a heading is NOT indented (traditional typography)
+- Headings, lists, quotes, and photo galleries are not affected
+
+#### Per-Paragraph Markers
+
+For fine-grained control, start any paragraph with a marker:
+
+| Marker | Effect | Use Case |
+|--------|--------|----------|
+| `{indent}` | First-line indent (2em) | Force indent on a specific paragraph |
+| `{noindent}` | No indent | Override global indent for one paragraph |
+| `{block}` | Left margin (2em) | Quoted/indented block |
+| `{block2}` | Left margin (4em) | Deeper indentation |
+
+The markers are stripped from the output. Example:
+
+```markdown
+{noindent}This paragraph has no indent even if indent:true is set.
+
+{block}This entire paragraph is indented 2em from the left margin,
+not just the first line. Good for block quotes.
+
+{block2}This is indented 4em for even deeper nesting.
+```
+
+#### Indented Headings
+
+To indent a section heading, place `{indent}` after the `#` markers:
+
+```markdown
+## {indent} Testing
+```
+
+This produces `<h2 style="text-indent:2em;">Testing</h2>` in both web and email output.
+
+#### Mapping from Word
+
+When converting a Word document, both methods Word uses for first-line indents map to `{indent}`:
+
+| Word Setting | Markdown Equivalent |
+|--------------|---------------------|
+| First Line Indent (global) | `indent: true` in front matter |
+| First Line Indent (one para, `w:ind firstLine`) | `{indent}` at start of paragraph |
+| Leading Tab character | `{indent}` at start of paragraph |
+| No indent (one para) | `{noindent}` at start of paragraph |
+| Left Indent 0.5" | `{block}` at start of paragraph |
+| Left Indent 1" | `{block2}` at start of paragraph |
+| Indented heading | `## {indent} Heading Text` |
+
+**Tip:** If every body paragraph in a Word document has a first-line indent (via `w:ind firstLine` or a leading Tab), use `indent: true` in the front matter instead of marking each paragraph individually.
+
+**Note:** Indentation applies to web posts, email HTML, email plain text (markers stripped), and RSS feed.
 
 ## Styling
 

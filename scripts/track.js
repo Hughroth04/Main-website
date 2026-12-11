@@ -34,6 +34,10 @@
     return href && href.indexOf('mailchi.mp/') !== -1;
   }
 
+  function isNewsletterLatestLink(el) {
+    return el && el.getAttribute('data-track') === 'newsletter_latest';
+  }
+
   function isInviteHughLink(el) {
     return el && el.getAttribute('data-track') === 'invite_hugh';
   }
@@ -53,6 +57,10 @@
         }
         if (isNewsletterPdfLink(href)) {
           sendTrack('newsletter_pdf');
+          return;
+        }
+        if (isNewsletterLatestLink(target)) {
+          sendTrack('newsletter_latest');
           return;
         }
         if (isInviteHughLink(target)) {
