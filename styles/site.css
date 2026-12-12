@@ -2495,3 +2495,23 @@ h1, h2, h3, h4, h5, h6 {
         max-width: none;
     }
 }
+
+/* ========== Scroll-Triggered Fade-In Animation ========== */
+/* Pure opacity fade matching Squarespace 7.1 Global Animations "fade" */
+
+.scroll-fade-ready {
+    opacity: 0;
+}
+
+.scroll-fade-visible {
+    opacity: 1;
+    transition: opacity 0.9s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-fade-ready,
+    .scroll-fade-visible {
+        opacity: 1 !important;
+        transition: none !important;
+    }
+}

@@ -676,7 +676,7 @@ function getFooterHtml() {
 // Generate newsletter signup section for post pages
 function getNewsletterSignupHtml() {
   return `
-    <section class="newsletter-signup-section">
+    <section class="newsletter-signup-section" data-scroll-fade>
         <div class="newsletter-signup-inner">
             <h2>Receive Testimonies, Devotionals &amp; Prayer Requests</h2>
             <p>A short update every other month: what God is doing on the streets, how to pray, and where we're headed next. No spam.</p>
@@ -713,13 +713,13 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=35">
+    <link rel="stylesheet" href="/styles/site.css?v=36">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
     ${getNavHtml('newsletter')}
 
-    <article class="newsletter-post">
+    <article class="newsletter-post" data-scroll-fade>
         <header class="newsletter-header">
             <div class="newsletter-header-inner">
                 <p class="newsletter-date">${formatDate(post.meta.date)}</p>
@@ -749,6 +749,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <script src="/scripts/nav.js"></script>
     <script src="/scripts/track.js"></script>
     <script src="/scripts/newsletter-subscribe.js"></script>
+    <script src="/scripts/scroll-fade.js?v=1"></script>
 </body>
 </html>`;
 }
@@ -792,7 +793,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=35">
+    <link rel="stylesheet" href="/styles/site.css?v=36">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
@@ -823,7 +824,7 @@ function generateIndexHtml(posts) {
     })();
     </script>
 
-    <section class="newsletter-index">
+    <section class="newsletter-index" data-scroll-fade>
         <header class="newsletter-index-header">
             <h1 class="newsletter-index-title">Newsletters</h1>
             <p class="newsletter-index-subtitle">Testimonies, devotionals, and ministry updates</p>
@@ -840,6 +841,7 @@ ${postCards}
     <script src="/scripts/nav.js"></script>
     <script src="/scripts/track.js"></script>
     <script src="/scripts/newsletter-subscribe.js"></script>
+    <script src="/scripts/scroll-fade.js?v=1"></script>
 </body>
 </html>`;
 }
