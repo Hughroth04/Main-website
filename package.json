@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build:newsletters": "node scripts/build-newsletters.mjs",
-    "build:blog": "node scripts/build-blog.mjs",
-    "build": "npm run build:newsletters && npm run build:blog"
+    "build:devotionals": "node scripts/build-devotionals.mjs",
+    "build": "npm run build:devotionals && npm run build:newsletters"
   },
   "devDependencies": {
     "sharp": "^0.33.5"

@@ -2525,32 +2525,83 @@ h1, h2, h3, h4, h5, h6 {
     }
 }
 
-/* ========== Blog Index Page ========== */
-.blog-index {
-    padding: calc(var(--site-header-height) + 40px) 20px 60px;
-    background-color: var(--color-section-bg);
-    min-height: 100vh;
+/* ========== Evangelism Newsletter Combined Index ========== */
+.evangelism-newsletter .newsletter-index-header {
+    margin-bottom: 28px;
 }
 
-.blog-index-header {
-    text-align: center;
-    max-width: 800px;
-    margin: 0 auto 40px;
+.evangelism-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 0;
 }
 
-.blog-index-title {
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 5vw, 2.8rem);
+.evangelism-jump-link {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: 999px;
     color: var(--color-primary);
-    margin: 0 0 12px;
+    text-decoration: none;
+    font-size: 0.92em;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.65);
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.blog-index-subtitle {
-    font-size: 1.1em;
+.evangelism-jump-link:hover {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.evangelism-section {
+    max-width: 800px;
+    margin: 0 auto 48px;
+    scroll-margin-top: calc(var(--site-header-height) + 16px);
+}
+
+.evangelism-section-header {
+    text-align: left;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid rgba(70, 130, 180, 0.25);
+}
+
+.evangelism-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+    color: var(--color-primary);
+    margin: 0 0 6px;
+}
+
+.evangelism-section-subtitle {
+    font-size: 1em;
     color: var(--color-text);
     margin: 0;
 }
 
+.evangelism-latest-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.evangelism-latest-link:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+.evangelism-empty {
+    color: var(--color-text);
+    margin: 0;
+}
+
+/* ========== Devotional Cards (on Evangelism Newsletter) ========== */
 .blog-list {
     max-width: 760px;
     margin: 0 auto;
