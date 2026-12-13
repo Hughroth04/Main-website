@@ -673,22 +673,6 @@ function getFooterHtml() {
     </footer>`;
 }
 
-// Generate newsletter signup section for post pages
-function getNewsletterSignupHtml() {
-  return `
-    <section class="newsletter-signup-section" data-scroll-fade>
-        <div class="newsletter-signup-inner">
-            <h2>Receive Testimonies, Devotionals &amp; Prayer Requests</h2>
-            <p>A short update every other month: what God is doing on the streets, how to pray, and where we're headed next. No spam.</p>
-            <form class="newsletter-signup-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank" data-newsletter-form>
-                <input type="email" name="EMAIL" placeholder="Your email address" required>
-                <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
-                <button type="submit">Subscribe</button>
-            </form>
-        </div>
-    </section>`;
-}
-
 // Generate a single newsletter post HTML
 function generatePostHtml(post, prevPost, nextPost) {
   const description = post.meta.excerpt || post.meta.title;
@@ -743,7 +727,6 @@ function generatePostHtml(post, prevPost, nextPost) {
         </nav>
     </article>
 
-    ${getNewsletterSignupHtml()}
     ${getFooterHtml()}
 
     <script src="/scripts/nav.js"></script>
@@ -885,7 +868,6 @@ ${newsletterCards}
         </section>
     </section>
 
-    ${getNewsletterSignupHtml()}
     ${getFooterHtml()}
 
     <script src="/scripts/nav.js"></script>
