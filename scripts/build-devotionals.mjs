@@ -302,7 +302,7 @@ function generatePostHtml(post) {
         </div>
 
         <nav class="blog-nav" aria-label="Devotional navigation">
-            <a href="/newsletters/#devotionals" class="blog-nav-back">&larr; Back to Evangelism Newsletter</a>
+            <a href="/newsletters/#devotionals" class="blog-nav-back">&larr; Back to Library</a>
         </nav>
     </article>
 
