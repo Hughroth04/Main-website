@@ -626,6 +626,7 @@ function getNavHtml(currentPage = '') {
         <a href="/youtube.html">Sermons</a>
         <a href="/southcentralobp.html">Outreach Bible Project</a>
         <a href="/newsletters/">Newsletters</a>
+        <a href="/blog/">Blog</a>
         <a href="/invite.html" data-track="invite_hugh">Invite Hugh</a>
         <a href="/index.html#contact">Contact</a>
         <a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a>
@@ -653,6 +654,7 @@ function getFooterHtml() {
                 <li><a href="/youtube.html">Sermons</a></li>
                 <li><a href="/southcentralobp.html">Outreach Bible Project</a></li>
                 <li><a href="/newsletters/">Newsletters</a></li>
+                <li><a href="/blog/">Blog</a></li>
                 <li><a href="/invite.html">Invite Hugh</a></li>
                 <li><a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a></li>
             </ul>
@@ -713,7 +715,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=36">
+    <link rel="stylesheet" href="/styles/site.css?v=37">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
@@ -793,7 +795,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=36">
+    <link rel="stylesheet" href="/styles/site.css?v=37">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>

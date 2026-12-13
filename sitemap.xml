@@ -24,7 +24,15 @@
     <loc>https://hughroth.com/newsletters/</loc>
     <priority>0.8</priority>
   </url>
-                                    <url>
+                                                                <url>
+    <loc>https://hughroth.com/blog/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hughroth.com/blog/sharing-the-gospel-with-your-family.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://hughroth.com/newsletters/</loc>
     <priority>0.8</priority>
   </url>

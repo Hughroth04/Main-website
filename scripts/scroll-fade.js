@@ -42,6 +42,7 @@
     '.newsletter-video',
     'iframe',
     '.newsletter-card',
+    '.blog-card',
     '.newsletter-nav-link:not(.newsletter-nav-disabled)',
     '.newsletter-signup-form',
     'form',
