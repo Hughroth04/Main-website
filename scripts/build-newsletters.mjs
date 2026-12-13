@@ -625,7 +625,7 @@ function getNavHtml(currentPage = '') {
         <a href="/about.html">About</a>
         <a href="/youtube.html">Sermons</a>
         <a href="/southcentralobp.html">Outreach Bible Project</a>
-        <a href="/newsletters/">Newsletters</a>
+        <a href="/newsletters/">Newsletter</a>
         <a href="/invite.html" data-track="invite_hugh">Invite Hugh</a>
         <a href="/index.html#contact">Contact</a>
         <a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a>
@@ -645,14 +645,14 @@ function getFooterHtml() {
                     <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
                     <button type="submit">Subscribe</button>
                 </form>
-                <a href="/newsletters/" class="footer-newsletter-link" data-track="newsletter_archive">Browse all newsletters &rarr;</a>
+                <a href="/newsletters/" class="footer-newsletter-link" data-track="newsletter_archive">Browse Evangelism Newsletter &rarr;</a>
             </div>
             <ul class="footer-links">
                 <li><a href="/index.html">Home</a></li>
                 <li><a href="/about.html">About</a></li>
                 <li><a href="/youtube.html">Sermons</a></li>
                 <li><a href="/southcentralobp.html">Outreach Bible Project</a></li>
-                <li><a href="/newsletters/">Newsletters</a></li>
+                <li><a href="/newsletters/">Newsletter</a></li>
                 <li><a href="/invite.html">Invite Hugh</a></li>
                 <li><a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a></li>
             </ul>
@@ -671,22 +671,6 @@ function getFooterHtml() {
             <p class="footer-copyright">&copy; 2026 South Central Outreach Bible Project</p>
         </div>
     </footer>`;
-}
-
-// Generate newsletter signup section for post pages
-function getNewsletterSignupHtml() {
-  return `
-    <section class="newsletter-signup-section" data-scroll-fade>
-        <div class="newsletter-signup-inner">
-            <h2>Receive Testimonies, Devotionals &amp; Prayer Requests</h2>
-            <p>A short update every other month: what God is doing on the streets, how to pray, and where we're headed next. No spam.</p>
-            <form class="newsletter-signup-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank" data-newsletter-form>
-                <input type="email" name="EMAIL" placeholder="Your email address" required>
-                <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
-                <button type="submit">Subscribe</button>
-            </form>
-        </div>
-    </section>`;
 }
 
 // Generate a single newsletter post HTML
@@ -713,7 +697,7 @@ function generatePostHtml(post, prevPost, nextPost) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=36">
+    <link rel="stylesheet" href="/styles/site.css?v=38">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
@@ -743,7 +727,6 @@ function generatePostHtml(post, prevPost, nextPost) {
         </nav>
     </article>
 
-    ${getNewsletterSignupHtml()}
     ${getFooterHtml()}
 
     <script src="/scripts/nav.js"></script>
@@ -754,9 +737,26 @@ function generatePostHtml(post, prevPost, nextPost) {
 </html>`;
 }
 
-// Generate newsletter index page HTML
-function generateIndexHtml(posts) {
-  const postCards = posts.map(post => {
+// Load evangelism devotionals for the combined index page
+function loadDevotionals() {
+  const devotionalsDir = join(ROOT, 'content', 'devotionals');
+  if (!existsSync(devotionalsDir)) return [];
+
+  const files = readdirSync(devotionalsDir).filter(f => f.endsWith('.md'));
+  const posts = files.map(file => {
+    const content = readFileSync(join(devotionalsDir, file), 'utf8');
+    const { meta } = parseFrontMatter(content);
+    const slug = meta.slug || getSlug(file);
+    return { slug, meta };
+  });
+
+  posts.sort((a, b) => new Date(b.meta.date) - new Date(a.meta.date));
+  return posts;
+}
+
+// Generate combined Evangelism Newsletter index page HTML
+function generateIndexHtml(posts, devotionals = []) {
+  const newsletterCards = posts.map(post => {
     const excerpt = post.meta.excerpt || '';
     const coverImage = post.meta.cover || '/img/logo1.png';
     
@@ -775,15 +775,27 @@ function generateIndexHtml(posts) {
             </article>`;
   }).join('\n');
 
+  const devotionalCards = devotionals.map(post => {
+    const excerpt = post.meta.subtitle || post.meta.excerpt || '';
+    return `
+            <article class="blog-card">
+                <a href="/devotionals/${post.slug}.html" class="blog-card-link" data-track="devotional_card">
+                    <time class="blog-card-date" datetime="${post.meta.date}">${formatDate(post.meta.date)}</time>
+                    <h2 class="blog-card-title">${post.meta.title}</h2>
+                    ${excerpt ? `<p class="blog-card-excerpt">${excerpt}</p>` : ''}
+                </a>
+            </article>`;
+  }).join('\n');
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Newsletters | Hugh Roth - South Central OBP</title>
-    <meta name="description" content="Testimonies, devotionals, prayer requests, and ministry updates from Hugh Roth and the South-Central Outreach Bible Project.">
-    <meta property="og:title" content="Newsletters | Hugh Roth">
-    <meta property="og:description" content="Ministry updates, testimonies, and prayer requests from the South-Central Outreach Bible Project.">
+    <title>Evangelism Newsletter | Hugh Roth - South Central OBP</title>
+    <meta name="description" content="Evangelism devotionals and ministry newsletters from Hugh Roth and the South-Central Outreach Bible Project.">
+    <meta property="og:title" content="Evangelism Newsletter | Hugh Roth">
+    <meta property="og:description" content="Evangelism devotionals and ministry updates from the South-Central Outreach Bible Project.">
     <meta property="og:image" content="https://hughroth.com/img/logo1.png">
     <meta property="og:url" content="https://hughroth.com/newsletters/">
     <meta property="og:type" content="website">
@@ -793,7 +805,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=36">
+    <link rel="stylesheet" href="/styles/site.css?v=38">
     <link rel="alternate" type="application/rss+xml" title="Hugh Roth Newsletter RSS Feed" href="/newsletters/feed.xml">
 </head>
 <body>
@@ -824,18 +836,38 @@ function generateIndexHtml(posts) {
     })();
     </script>
 
-    <section class="newsletter-index" data-scroll-fade>
+    <section class="newsletter-index evangelism-newsletter" data-scroll-fade>
         <header class="newsletter-index-header">
-            <h1 class="newsletter-index-title">Newsletters</h1>
-            <p class="newsletter-index-subtitle">Testimonies, devotionals, and ministry updates</p>
+            <h1 class="newsletter-index-title">Evangelism Newsletter</h1>
+            <p class="newsletter-index-subtitle">Devotionals for your walk with Christ, plus ministry updates and prayer requests</p>
+            <nav class="evangelism-jump-nav" aria-label="Page sections">
+                <a href="#devotionals" class="evangelism-jump-link">Evangelism Devotionals</a>
+                <a href="#newsletters" class="evangelism-jump-link">Newsletters</a>
+            </nav>
         </header>
 
-        <div class="newsletter-list">
-${postCards}
-        </div>
+        <section id="devotionals" class="evangelism-section">
+            <header class="evangelism-section-header">
+                <h2 class="evangelism-section-title">Evangelism Devotionals</h2>
+                <p class="evangelism-section-subtitle">An encouragement for your Christian walk</p>
+            </header>
+            <div class="blog-list">
+${devotionalCards || '            <p class="evangelism-empty">Devotionals coming soon.</p>'}
+            </div>
+        </section>
+
+        <section id="newsletters" class="evangelism-section">
+            <header class="evangelism-section-header">
+                <h2 class="evangelism-section-title">Newsletters</h2>
+                <p class="evangelism-section-subtitle">Ministry updates, testimonies, and prayer requests</p>
+                <a href="/newsletters/latest" class="evangelism-latest-link" data-track="newsletter_latest">Read the Latest Issue &rarr;</a>
+            </header>
+            <div class="newsletter-list">
+${newsletterCards}
+            </div>
+        </section>
     </section>
 
-    ${getNewsletterSignupHtml()}
     ${getFooterHtml()}
 
     <script src="/scripts/nav.js"></script>
@@ -846,23 +878,22 @@ ${postCards}
 </html>`;
 }
 
-// Update _redirects file with latest newsletter redirect
+// Update _redirects file with latest newsletter redirect (preserve /blog redirects)
 function updateRedirects(newestSlug) {
   const redirectsPath = join(ROOT, '_redirects');
   
-  // Read existing redirects if any
   let content = '';
   if (existsSync(redirectsPath)) {
     content = readFileSync(redirectsPath, 'utf8');
-    // Remove existing /newsletters/latest line
-    content = content.replace(/^\/newsletters\/latest\s+.*$/gm, '').trim();
   }
-  
-  // Add the latest redirect
+
+  const preserved = content
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l && !l.startsWith('/newsletters/latest'));
+
   const latestRedirect = `/newsletters/latest /newsletters/${newestSlug}.html 302`;
-  content = content ? `${content}\n${latestRedirect}\n` : `${latestRedirect}\n`;
-  
-  writeFileSync(redirectsPath, content);
+  writeFileSync(redirectsPath, [latestRedirect, ...preserved].join('\n') + '\n');
   console.log(`Updated _redirects: /newsletters/latest -> /newsletters/${newestSlug}.html`);
 }
 
@@ -922,10 +953,10 @@ function updateLatestIssueLinks() {
 function updateSitemap(posts) {
   let sitemap = readFileSync(SITEMAP_PATH, 'utf8');
   
-  // Remove existing newsletter entries
-  sitemap = sitemap.replace(/<url>\s*<loc>https:\/\/hughroth\.com\/newsletters[^<]*<\/loc>[\s\S]*?<\/url>\n?/g, '');
+  // Remove existing newsletter entries (tolerant of odd whitespace)
+  sitemap = sitemap.replace(/\s*<url>\s*<loc>https:\/\/hughroth\.com\/newsletters[^<]*<\/loc>[\s\S]*?<\/url>/g, '');
+  sitemap = sitemap.replace(/\n{3,}/g, '\n\n');
   
-  // Build new newsletter entries
   const newsletterEntries = [
     `  <url>\n    <loc>https://hughroth.com/newsletters/</loc>\n    <priority>0.8</priority>\n  </url>`
   ];
@@ -936,8 +967,7 @@ function updateSitemap(posts) {
     );
   });
   
-  // Insert before closing tag
-  sitemap = sitemap.replace('</urlset>', newsletterEntries.join('\n') + '\n</urlset>');
+  sitemap = sitemap.replace(/\s*<\/urlset>\s*$/, `\n${newsletterEntries.join('\n')}\n</urlset>\n`);
   
   writeFileSync(SITEMAP_PATH, sitemap);
   console.log('Updated sitemap.xml');
@@ -1208,10 +1238,11 @@ async function build() {
     console.log(`Generated: newsletters/${post.slug}.html`);
   });
 
-  // Generate index page
-  const indexHtml = generateIndexHtml(posts);
+  // Generate combined Evangelism Newsletter index (newsletters + devotionals)
+  const devotionals = loadDevotionals();
+  const indexHtml = generateIndexHtml(posts, devotionals);
   writeFileSync(join(OUTPUT_DIR, 'index.html'), indexHtml);
-  console.log('Generated: newsletters/index.html');
+  console.log(`Generated: newsletters/index.html (${devotionals.length} devotionals, ${posts.length} newsletters)`);
 
   // Update sitemap
   updateSitemap(posts);

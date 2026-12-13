@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:newsletters": "node scripts/build-newsletters.mjs"
+    "build:newsletters": "node scripts/build-newsletters.mjs",
+    "build:devotionals": "node scripts/build-devotionals.mjs",
+    "build": "npm run build:devotionals && npm run build:newsletters"
   },
   "devDependencies": {
     "sharp": "^0.33.5"

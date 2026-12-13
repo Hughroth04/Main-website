@@ -51,13 +51,22 @@ h1, h2, h3, h4, h5, h6 {
 .nav a {
     color: var(--color-primary);
     text-decoration: none;
-    padding: 8px 16px;
-    margin: 0 4px;
+    padding: 8px 12px;
+    margin: 0 2px;
     flex: 0 1 auto;
     min-width: 0;
     max-width: none;
     text-align: center;
     white-space: nowrap;
+    font-size: 0.95rem;
+}
+
+@media screen and (max-width: 1100px) and (min-width: 769px) {
+    .nav a {
+        padding: 8px 8px;
+        margin: 0 1px;
+        font-size: 0.88rem;
+    }
 }
 
 .hamburger {
@@ -2513,5 +2522,369 @@ h1, h2, h3, h4, h5, h6 {
     .scroll-fade-visible {
         opacity: 1 !important;
         transition: none !important;
+    }
+}
+
+/* ========== Evangelism Newsletter Combined Index ========== */
+.evangelism-newsletter .newsletter-index-header {
+    margin-bottom: 28px;
+}
+
+.evangelism-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 0;
+}
+
+.evangelism-jump-link {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: 999px;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.92em;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.65);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.evangelism-jump-link:hover {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.evangelism-section {
+    max-width: 800px;
+    margin: 0 auto 48px;
+    scroll-margin-top: calc(var(--site-header-height) + 16px);
+}
+
+.evangelism-section-header {
+    text-align: left;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid rgba(70, 130, 180, 0.25);
+}
+
+.evangelism-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+    color: var(--color-primary);
+    margin: 0 0 6px;
+}
+
+.evangelism-section-subtitle {
+    font-size: 1em;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.evangelism-latest-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.evangelism-latest-link:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+.evangelism-empty {
+    color: var(--color-text);
+    margin: 0;
+}
+
+/* ========== Devotional Cards (on Evangelism Newsletter) ========== */
+.blog-list {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.blog-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.blog-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.blog-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 28px 32px;
+}
+
+.blog-card-date {
+    display: block;
+    font-size: 0.85em;
+    color: var(--color-text);
+    margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.blog-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.35em;
+    color: var(--color-primary);
+    margin: 0 0 8px;
+    line-height: 1.3;
+}
+
+.blog-card-excerpt {
+    font-size: 0.95em;
+    color: var(--color-text);
+    margin: 0;
+    line-height: 1.5;
+}
+
+@media screen and (max-width: 600px) {
+    .blog-card-link {
+        padding: 20px 24px;
+    }
+
+    .blog-card-title {
+        font-size: 1.2em;
+    }
+}
+
+/* ========== Blog Post Page (Option A Editorial Style) ========== */
+.blog-post {
+    padding-top: var(--site-header-height);
+    background-color: #fff;
+}
+
+.blog-post-header {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 60px 20px 32px;
+    text-align: left;
+}
+
+.blog-post-date {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+    margin: 0 0 8px;
+}
+
+.blog-post-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 5vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.24;
+    color: #1a3a52;
+    margin: 0 0 12px;
+}
+
+.blog-post-subtitle {
+    font-family: var(--font-sans);
+    font-size: 18.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6c7a89;
+    margin: 0;
+}
+
+.blog-post-content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 48px;
+    color: #333e48;
+    font-size: 17.5px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.blog-body-text {
+    font-family: var(--font-sans);
+    margin: 0 0 20px;
+    text-indent: 1.75em;
+}
+
+.blog-post-content h2 {
+    font-family: var(--font-serif);
+    font-size: 1.5em;
+    color: var(--color-primary);
+    margin: 40px 0 16px;
+    line-height: 1.1;
+}
+
+.blog-post-content h3 {
+    font-family: var(--font-serif);
+    font-size: 1.25em;
+    color: var(--color-primary);
+    margin: 32px 0 6px;
+    line-height: 1.1;
+}
+
+.blog-post-content a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    transition: color 0.2s;
+}
+
+.blog-post-content a:hover {
+    color: var(--color-primary-dark);
+}
+
+/* Blog Scripture Blockquote (Option A) */
+.blog-scripture {
+    margin: 0 0 32px;
+    padding: 22px 28px;
+    background: #f6fafd;
+    border-left: 4px solid var(--color-primary);
+    border-radius: 0 8px 8px 0;
+}
+
+.blog-scripture p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.72;
+    color: #2c3e50;
+    margin: 0 0 8px;
+    text-indent: 0;
+}
+
+.blog-scripture p:last-of-type {
+    margin-bottom: 0;
+}
+
+.blog-scripture .gap {
+    font-style: normal;
+    color: #6c7a89;
+    letter-spacing: 0.25em;
+    margin: 8px 0;
+    font-size: 15px;
+}
+
+.blog-scripture sup {
+    font-style: normal;
+    font-size: 0.68em;
+    font-weight: 700;
+    color: #36648B;
+    margin-right: 3px;
+}
+
+.blog-scripture .ref {
+    display: block;
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #36648B;
+    margin-top: 14px;
+}
+
+/* Blog Testimony Outline Box (Option A) */
+.blog-outline {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 22px 26px;
+    background: #f6fafd;
+    border-radius: 8px;
+    border: 1px solid #e1edf6;
+}
+
+.blog-outline li {
+    font-size: 17px;
+    line-height: 1.65;
+    margin: 0 0 12px;
+    padding-left: 16px;
+    position: relative;
+    text-indent: 0;
+}
+
+.blog-outline li:last-child {
+    margin-bottom: 0;
+}
+
+.blog-outline li::before {
+    content: "•";
+    color: var(--color-primary);
+    font-weight: 700;
+    position: absolute;
+    left: 0;
+}
+
+.blog-outline strong {
+    color: #1a3a52;
+}
+
+/* Blog Navigation */
+.blog-nav {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 48px;
+}
+
+.blog-nav-back {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.95em;
+    color: var(--color-primary);
+    text-decoration: none;
+    padding: 12px 20px;
+    background: var(--color-section-alt);
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.blog-nav-back:hover {
+    background: var(--color-section-bg);
+    color: var(--color-primary-dark);
+}
+
+@media screen and (max-width: 480px) {
+    .blog-post-header {
+        padding: 40px 16px 24px;
+    }
+
+    .blog-post-content {
+        padding: 0 16px 40px;
+        font-size: 16.5px;
+    }
+
+    .blog-scripture {
+        padding: 18px 20px;
+        margin: 0 0 28px;
+    }
+
+    .blog-scripture p {
+        font-size: 15px;
+    }
+
+    .blog-outline {
+        padding: 18px 20px;
+    }
+
+    .blog-outline li {
+        font-size: 16px;
+    }
+
+    .blog-nav {
+        padding: 0 16px 40px;
     }
 }
