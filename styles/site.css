@@ -63,9 +63,9 @@ h1, h2, h3, h4, h5, h6 {
 
 @media screen and (max-width: 1100px) and (min-width: 769px) {
     .nav a {
-        padding: 8px 8px;
-        margin: 0 1px;
-        font-size: 0.88rem;
+        padding: 8px 6px;
+        margin: 0;
+        font-size: 0.82rem;
     }
 }
 
@@ -934,18 +934,21 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .nav a {
-        padding: 2px 8px;
-        margin: 0 20px 24px;
+        padding: 6px 8px;
+        margin: 0 20px 18px;
         min-width: auto;
         max-width: none;
         font-size: 16px;
         font-weight: bold;
         display: flex;
         align-items: center;
-        height: 20px;
+        min-height: 24px;
+        height: auto;
         justify-content: flex-start;
         flex: 0 0 auto;
         width: calc(100% - 40px);
+        white-space: normal;
+        line-height: 1.25;
     }
 
     #about.section {
@@ -2525,8 +2528,8 @@ h1, h2, h3, h4, h5, h6 {
     }
 }
 
-/* ========== Evangelism Newsletter Combined Index ========== */
-.evangelism-newsletter .newsletter-index-header {
+/* ========== Library Hub + Section Jump Nav ========== */
+.library-hub .newsletter-index-header {
     margin-bottom: 28px;
 }
 
@@ -2554,6 +2557,100 @@ h1, h2, h3, h4, h5, h6 {
 .evangelism-jump-link:hover {
     background: var(--color-primary);
     color: #fff;
+}
+
+.library-cards {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.library-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    text-align: left;
+}
+
+.library-card-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 3vw, 1.65rem);
+    color: var(--color-primary);
+    margin: 0 0 10px;
+}
+
+.library-card-description {
+    font-size: 1em;
+    color: var(--color-text);
+    margin: 0 0 18px;
+    line-height: 1.55;
+}
+
+.library-card-button {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: 999px;
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.95em;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.65);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.library-card-button:hover {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.library-signup-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.library-signup-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background: var(--color-primary);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+
+.library-signup-button:hover {
+    background: var(--color-primary-dark);
+    color: #fff;
+}
+
+.section-back-nav {
+    max-width: 800px;
+    margin: 0 auto 20px;
+    text-align: left;
+}
+
+.section-back-link {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.95em;
+    color: var(--color-primary);
+    text-decoration: none;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.section-back-link:hover {
+    background: #fff;
+    color: var(--color-primary-dark);
 }
 
 .evangelism-section {
@@ -2601,7 +2698,63 @@ h1, h2, h3, h4, h5, h6 {
     margin: 0;
 }
 
-/* ========== Devotional Cards (on Evangelism Newsletter) ========== */
+.sermons-page {
+    padding: calc(var(--site-header-height) + 40px) 20px 60px;
+    background-color: var(--color-section-bg);
+    min-height: 100vh;
+}
+
+.sermons-page .section-inner {
+    max-width: 800px;
+}
+
+.sermons-page .section-heading {
+    color: var(--color-primary);
+    margin: 0 0 12px;
+}
+
+.sermons-page .sermons-intro {
+    max-width: 640px;
+    margin: 0 auto 36px;
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+.sermons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin: 0 auto 20px;
+}
+
+.sermons-list .project-item {
+    text-align: left;
+}
+
+.sermons-list .project-item h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 3vw, 1.5rem);
+    color: var(--color-primary);
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+.sermons-list .video-container {
+    max-width: 100%;
+}
+
+.sermons-list .video-link {
+    display: inline-block;
+    margin-top: 14px;
+}
+
+@media screen and (max-width: 600px) {
+    .library-card {
+        padding: 22px 20px;
+    }
+}
+
+/* ========== Devotional Cards ========== */
 .blog-list {
     max-width: 760px;
     margin: 0 auto;
