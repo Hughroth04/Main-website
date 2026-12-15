@@ -2925,9 +2925,9 @@ h1, h2, h3, h4, h5, h6 {
     background-repeat: no-repeat;
     pointer-events: none;
     border-radius: inherit;
-    /* Smooth ramp: clear left quarter, gradual fade, full strength near the right edge */
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 25%, rgba(0, 0, 0, 0.55) 60%, #000 90%);
-    mask-image: linear-gradient(to right, transparent 0%, transparent 25%, rgba(0, 0, 0, 0.55) 60%, #000 90%);
+    /* Soft presence: 0% at left edge → 75% at right edge, linear over white card base */
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.75) 100%);
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.75) 100%);
 }
 
 .blog-card-link {
@@ -2973,8 +2973,7 @@ h1, h2, h3, h4, h5, h6 {
 .blog-card--has-image .blog-card-excerpt {
     text-shadow:
         0 0 2px #fff,
-        0 0 8px rgba(255, 255, 255, 0.95),
-        0 0 16px rgba(255, 255, 255, 0.85);
+        0 0 6px rgba(255, 255, 255, 0.85);
 }
 
 @media screen and (max-width: 420px) {
