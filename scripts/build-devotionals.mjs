@@ -399,7 +399,20 @@ function updateSitemap(posts) {
   console.log('Updated sitemap.xml (library + devotionals)');
 }
 
+function getPreviousSlugs(meta) {
+  if (!meta.previousSlugs) return [];
+  return String(meta.previousSlugs)
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 function updateRedirects(posts) {
+  const previousSlugSet = new Set();
+  posts.forEach(post => {
+    getPreviousSlugs(post.meta).forEach(slug => previousSlugSet.add(slug));
+  });
+
   let content = '';
   if (existsSync(REDIRECTS_PATH)) {
     content = readFileSync(REDIRECTS_PATH, 'utf8');
@@ -417,23 +430,35 @@ function updateRedirects(posts) {
 
   posts.forEach(post => {
     redirects.push(`/blog/${post.slug}.html /devotionals/${post.slug}.html 301`);
+
+    getPreviousSlugs(post.meta).forEach(oldSlug => {
+      redirects.push(`/blog/${oldSlug}.html /devotionals/${post.slug}.html 301`);
+      redirects.push(`/devotionals/${oldSlug} /devotionals/${post.slug}.html 301`);
+      redirects.push(`/devotionals/${oldSlug}.html /devotionals/${post.slug}.html 301`);
+    });
   });
 
   const latestLine = content.match(/^\/newsletters\/latest\s+.*$/m);
   const otherLines = content
     .split('\n')
     .map(l => l.trim())
-    .filter(l => l && !l.startsWith('/blog'));
+    .filter(l => {
+      if (!l) return false;
+      if (l.startsWith('/blog')) return false;
+      if (l.startsWith('/newsletters/latest')) return false;
+      // Drop prior redirects for previousSlugs; they are regenerated above
+      const devotionalsMatch = l.match(/^\/devotionals\/([^\s.]+)(?:\.html)?\s+/);
+      if (devotionalsMatch && previousSlugSet.has(devotionalsMatch[1])) return false;
+      return true;
+    });
 
   const lines = [];
   if (latestLine) lines.push(latestLine[0]);
-  otherLines.forEach(l => {
-    if (!l.startsWith('/newsletters/latest')) lines.push(l);
-  });
+  otherLines.forEach(l => lines.push(l));
   redirects.forEach(r => lines.push(r));
 
   writeFileSync(REDIRECTS_PATH, lines.join('\n') + '\n');
-  console.log('Updated _redirects for /blog → /devotionals/');
+  console.log('Updated _redirects for /blog → /devotionals/ (+ previous slug redirects)');
 }
 
 function loadPosts() {
@@ -467,10 +492,23 @@ async function build() {
     return [];
   }
 
+  const activeSlugs = new Set(posts.map(post => post.slug));
+
   posts.forEach(post => {
     const html = generatePostHtml(post);
     writeFileSync(join(OUTPUT_DIR, `${post.slug}.html`), html);
     console.log(`Generated: devotionals/${post.slug}.html`);
+  });
+
+  // Remove generated HTML for previous slugs so old files don't linger
+  posts.forEach(post => {
+    getPreviousSlugs(post.meta).forEach(oldSlug => {
+      const oldPath = join(OUTPUT_DIR, `${oldSlug}.html`);
+      if (existsSync(oldPath) && !activeSlugs.has(oldSlug)) {
+        rmSync(oldPath, { force: true });
+        console.log(`Removed stale: devotionals/${oldSlug}.html`);
+      }
+    });
   });
 
   const indexHtml = generateIndexHtml(posts);

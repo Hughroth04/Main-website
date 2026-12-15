@@ -2,4 +2,7 @@
 /blog /devotionals/ 302
 /blog/ /devotionals/ 302
 /blog/index.html /devotionals/ 302
-/blog/sharing-the-gospel-with-your-family.html /devotionals/sharing-the-gospel-with-your-family.html 301
+/blog/sharing-the-gospel-with-your-loved-ones.html /devotionals/sharing-the-gospel-with-your-loved-ones.html 301
+/blog/sharing-the-gospel-with-your-family.html /devotionals/sharing-the-gospel-with-your-loved-ones.html 301
+/devotionals/sharing-the-gospel-with-your-family /devotionals/sharing-the-gospel-with-your-loved-ones.html 301
+/devotionals/sharing-the-gospel-with-your-family.html /devotionals/sharing-the-gospel-with-your-loved-ones.html 301
