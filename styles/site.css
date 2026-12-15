@@ -2971,9 +2971,31 @@ h1, h2, h3, h4, h5, h6 {
 .blog-card--has-image .blog-card-date,
 .blog-card--has-image .blog-card-title,
 .blog-card--has-image .blog-card-excerpt {
+    /* Previous soft glow (restore if preferred):
     text-shadow:
         0 0 2px #fff,
         0 0 6px rgba(255, 255, 255, 0.85);
+    */
+    -webkit-text-stroke: 2px #fff;
+    paint-order: stroke fill;
+    /* Fallback outline when paint-order is unsupported: tight 1px shadows, no blur */
+    text-shadow:
+        1px 0 0 #fff,
+        -1px 0 0 #fff,
+        0 1px 0 #fff,
+        0 -1px 0 #fff,
+        1px 1px 0 #fff,
+        -1px -1px 0 #fff,
+        1px -1px 0 #fff,
+        -1px 1px 0 #fff;
+}
+
+@supports (paint-order: stroke fill) {
+    .blog-card--has-image .blog-card-date,
+    .blog-card--has-image .blog-card-title,
+    .blog-card--has-image .blog-card-excerpt {
+        text-shadow: none;
+    }
 }
 
 @media screen and (max-width: 420px) {
