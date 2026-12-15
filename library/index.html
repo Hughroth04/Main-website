@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=39">
+    <link rel="stylesheet" href="/styles/site.css?v=40">
 </head>
 <body>
     <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav">
@@ -70,7 +70,43 @@
         </div>
 
         <div class="library-signup-wrap">
-            <a href="/index.html#contact" class="library-signup-button">Sign up to receive updates and blogs</a>
+            <button
+                type="button"
+                class="library-signup-button"
+                id="library-signup-toggle"
+                aria-expanded="false"
+                aria-controls="library-signup-panel">
+                Sign up to receive updates and blogs
+            </button>
+            <div
+                id="library-signup-panel"
+                class="library-signup-panel"
+                role="region"
+                aria-labelledby="library-signup-toggle"
+                aria-hidden="true"
+                inert>
+                <div class="library-signup-panel-inner">
+                    <form
+                        class="library-signup-form"
+                        action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0"
+                        method="post"
+                        target="_blank"
+                        data-newsletter-form>
+                        <label class="visually-hidden" for="library-signup-email">Email address</label>
+                        <input
+                            type="email"
+                            id="library-signup-email"
+                            name="EMAIL"
+                            placeholder="Your email"
+                            required
+                            autocomplete="email">
+                        <div aria-hidden="true" style="position: absolute; left: -5000px;">
+                            <input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value="">
+                        </div>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -113,6 +149,7 @@
     <script src="/scripts/nav.js"></script>
     <script src="/scripts/track.js"></script>
     <script src="/scripts/newsletter-subscribe.js"></script>
+    <script src="/scripts/library-signup.js?v=1"></script>
     <script src="/scripts/scroll-fade.js?v=1"></script>
 </body>
 </html>
