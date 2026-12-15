@@ -43,6 +43,7 @@
     'iframe',
     '.newsletter-card',
     '.blog-card',
+    '.library-card',
     '.evangelism-jump-link',
     '.evangelism-section-title',
     '.evangelism-section-subtitle',
