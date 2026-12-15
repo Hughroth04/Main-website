@@ -2892,15 +2892,18 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ========== Devotional Cards ========== */
 .blog-list {
-    max-width: 760px;
+    max-width: 1200px;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 380px));
+    justify-content: center;
+    gap: 24px;
 }
 
 .blog-card {
     position: relative;
+    width: 100%;
     background: #fff;
     border-radius: 12px;
     overflow: hidden;
@@ -2922,8 +2925,9 @@ h1, h2, h3, h4, h5, h6 {
     background-repeat: no-repeat;
     pointer-events: none;
     border-radius: inherit;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 33%, #000 100%);
-    mask-image: linear-gradient(to right, transparent 0%, transparent 33%, #000 100%);
+    /* Fade starts later and reaches full strength sooner so more of the photo shows */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 12%, #000 55%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 12%, #000 55%);
 }
 
 .blog-card-link {
@@ -2932,7 +2936,8 @@ h1, h2, h3, h4, h5, h6 {
     display: block;
     text-decoration: none;
     color: inherit;
-    padding: 28px 32px;
+    padding: 20px 24px;
+    background: transparent;
 }
 
 .blog-card-date {
@@ -2946,7 +2951,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .blog-card-title {
     font-family: var(--font-serif);
-    font-size: 1.35em;
+    font-size: 1.2em;
     color: var(--color-primary);
     margin: 0 0 8px;
     line-height: 1.3;
@@ -2959,51 +2964,19 @@ h1, h2, h3, h4, h5, h6 {
     line-height: 1.5;
 }
 
-.blog-card--has-image .blog-card-link {
-    background: linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.96) 0%,
-        rgba(255, 255, 255, 0.82) 42%,
-        rgba(255, 255, 255, 0.28) 72%,
-        rgba(255, 255, 255, 0) 100%
-    );
-}
-
 .blog-card--has-image .blog-card-date,
 .blog-card--has-image .blog-card-title,
 .blog-card--has-image .blog-card-excerpt {
     text-shadow:
-        0 0 10px rgba(255, 255, 255, 0.95),
-        0 0 18px rgba(255, 255, 255, 0.85),
-        0 1px 2px rgba(255, 255, 255, 0.9);
+        0 0 8px rgba(255, 255, 255, 1),
+        0 0 14px rgba(255, 255, 255, 1),
+        0 0 24px rgba(255, 255, 255, 0.95),
+        0 1px 2px rgba(255, 255, 255, 1);
 }
 
-@media screen and (max-width: 600px) {
-    .blog-card-link {
-        padding: 20px 24px;
-    }
-
-    .blog-card-title {
-        font-size: 1.2em;
-    }
-
-    .blog-card--has-image .blog-card-link {
-        background: linear-gradient(
-            to right,
-            rgba(255, 255, 255, 0.95) 0%,
-            rgba(255, 255, 255, 0.82) 40%,
-            rgba(255, 255, 255, 0.55) 70%,
-            rgba(255, 255, 255, 0.28) 100%
-        );
-    }
-
-    .blog-card--has-image .blog-card-date,
-    .blog-card--has-image .blog-card-title,
-    .blog-card--has-image .blog-card-excerpt {
-        text-shadow:
-            0 0 12px rgba(255, 255, 255, 1),
-            0 0 22px rgba(255, 255, 255, 0.95),
-            0 1px 3px rgba(255, 255, 255, 1);
+@media screen and (max-width: 420px) {
+    .blog-list {
+        grid-template-columns: 1fr;
     }
 }
 
