@@ -277,7 +277,7 @@ function generatePostHtml(post) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=39">
+    <link rel="stylesheet" href="/styles/site.css?v=41">
 </head>
 <body>
     ${getNavHtml()}
@@ -311,8 +311,13 @@ function generatePostHtml(post) {
 function generateIndexHtml(posts) {
   const cards = posts.map(post => {
     const excerpt = post.meta.subtitle || post.meta.excerpt || '';
+    const cardImage = post.meta.cardImage || '';
+    const hasImage = Boolean(cardImage);
+    const media = hasImage
+      ? `\n                <div class="blog-card-media" style="background-image: url('${cardImage}');" aria-hidden="true"></div>`
+      : '';
     return `
-            <article class="blog-card">
+            <article class="blog-card${hasImage ? ' blog-card--has-image' : ''}">${media}
                 <a href="/devotionals/${post.slug}.html" class="blog-card-link" data-track="devotional_card">
                     <time class="blog-card-date" datetime="${post.meta.date}">${formatDate(post.meta.date)}</time>
                     <h2 class="blog-card-title">${post.meta.title}</h2>
@@ -339,7 +344,7 @@ function generateIndexHtml(posts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="stylesheet" href="/styles/site.css?v=39">
+    <link rel="stylesheet" href="/styles/site.css?v=41">
 </head>
 <body>
     ${getNavHtml()}
