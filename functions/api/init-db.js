@@ -105,17 +105,47 @@ export async function onRequestGet(context) {
       CREATE TABLE IF NOT EXISTS newsletter_sends (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         slug TEXT NOT NULL,
-        mode TEXT NOT NULL CHECK(mode IN ('test', 'all')),
+        mode TEXT NOT NULL CHECK(mode IN ('test', 'all', 'resend')),
         recipients INTEGER NOT NULL DEFAULT 0,
         sent_at TEXT DEFAULT (datetime('now')),
         resend_ids TEXT
       )
     `).run();
 
-    // Unique constraint: mode 'all' can only succeed once per slug (unless force=true bypasses this in code)
+    // Widen CHECK for existing DBs created before 'resend' was allowed (idempotent; preserves rows)
+    const sendsSql = await env.DB.prepare(
+      `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'newsletter_sends'`
+    ).first();
+    if (sendsSql?.sql && !/\bresend\b/.test(sendsSql.sql)) {
+      await env.DB.batch([
+        env.DB.prepare(`
+          CREATE TABLE newsletter_sends__migrate_resend (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL,
+            mode TEXT NOT NULL CHECK(mode IN ('test', 'all', 'resend')),
+            recipients INTEGER NOT NULL DEFAULT 0,
+            sent_at TEXT DEFAULT (datetime('now')),
+            resend_ids TEXT
+          )
+        `),
+        env.DB.prepare(`
+          INSERT INTO newsletter_sends__migrate_resend (id, slug, mode, recipients, sent_at, resend_ids)
+          SELECT id, slug, mode, recipients, sent_at, resend_ids FROM newsletter_sends
+        `),
+        env.DB.prepare(`DROP TABLE newsletter_sends`),
+        env.DB.prepare(`ALTER TABLE newsletter_sends__migrate_resend RENAME TO newsletter_sends`),
+      ]);
+    }
+
+    // Unique constraint: mode 'all' / 'resend' can only succeed once per slug (unless force=true bypasses this in code)
     await env.DB.prepare(`
       CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_all 
       ON newsletter_sends(slug) WHERE mode = 'all'
+    `).run();
+
+    await env.DB.prepare(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_resend 
+      ON newsletter_sends(slug) WHERE mode = 'resend'
     `).run();
 
     return new Response(JSON.stringify({ ok: true, message: 'Database initialized' }), {

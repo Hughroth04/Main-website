@@ -104,6 +104,26 @@ curl -X POST https://hughroth.com/api/newsletter/send \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"slug": "july-august", "mode": "all", "force": true}'
+
+# Resend the same template only to listed addresses that are still active
+# (requires a prior mode=all send for this slug; one resend per slug unless force=true)
+# Non-active / unknown addresses are skipped. Response includes {requested, sent, skipped}.
+curl -X POST https://hughroth.com/api/newsletter/send \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"slug": "july-august", "mode": "resend", "emails": ["a@example.com", "b@example.com"]}'
+```
+
+CLI helper (`scripts/send-newsletter.mjs`):
+
+```bash
+# Resend via comma-separated list
+NEWSLETTER_ADMIN_TOKEN=xxx node scripts/send-newsletter.mjs july-august \
+  --mode resend --emails a@example.com,b@example.com
+
+# Resend via file (one email per line, or comma-separated)
+NEWSLETTER_ADMIN_TOKEN=xxx node scripts/send-newsletter.mjs july-august \
+  --mode resend --emails-file nonopeners.txt
 ```
 
 ## Database Schema
@@ -129,10 +149,12 @@ The system uses D1 (SQLite) with these tables:
 |--------|------|-------------|
 | id | INTEGER | Primary key |
 | slug | TEXT | Newsletter slug |
-| mode | TEXT | test or all |
+| mode | TEXT | test, all, or resend |
 | recipients | INTEGER | Number of recipients |
 | sent_at | TEXT | ISO timestamp |
 | resend_ids | TEXT | JSON array of Resend email IDs |
+
+`mode` is constrained to `('test', 'all', 'resend')`. Partial unique indexes allow at most one `all` and one `resend` row per slug (override with `force: true`). `/api/init-db` and the send endpoint migrate older CHECK constraints idempotently so existing rows are preserved.
 
 ## Email Templates
 
@@ -157,6 +179,7 @@ Templates include:
 2. **Build** runs automatically on push, generating email templates
 3. **Test send** to verify formatting
 4. **Send to all** when ready
+5. **Optional resend** to non-openers (or any listed active subscribers) with `mode: "resend"` and an `emails` array — same template, subject, preheader, and per-recipient unsubscribe headers as the original send
 
 ## Migration from Mailchimp
 
