@@ -15,6 +15,38 @@ function checkAuth(request, env) {
   return timingSafeEqual(auth.slice(7), env.NEWSLETTER_ADMIN_TOKEN);
 }
 
+/**
+ * Widen newsletter_sends.mode CHECK to allow 'resend' without losing rows.
+ * CREATE TABLE IF NOT EXISTS will not alter an existing CHECK, so rebuild when needed.
+ */
+async function migrateNewsletterSendsAllowResend(db) {
+  const row = await db.prepare(
+    `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'newsletter_sends'`
+  ).first();
+
+  if (!row?.sql) return;
+  if (/\bresend\b/.test(row.sql)) return;
+
+  await db.batch([
+    db.prepare(`
+      CREATE TABLE newsletter_sends__migrate_resend (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL,
+        mode TEXT NOT NULL CHECK(mode IN ('test', 'all', 'resend')),
+        recipients INTEGER NOT NULL DEFAULT 0,
+        sent_at TEXT DEFAULT (datetime('now')),
+        resend_ids TEXT
+      )
+    `),
+    db.prepare(`
+      INSERT INTO newsletter_sends__migrate_resend (id, slug, mode, recipients, sent_at, resend_ids)
+      SELECT id, slug, mode, recipients, sent_at, resend_ids FROM newsletter_sends
+    `),
+    db.prepare(`DROP TABLE newsletter_sends`),
+    db.prepare(`ALTER TABLE newsletter_sends__migrate_resend RENAME TO newsletter_sends`),
+  ]);
+}
+
 // Ensure required tables exist (idempotent)
 async function ensureTables(db) {
   await db.prepare(`
@@ -36,16 +68,23 @@ async function ensureTables(db) {
     CREATE TABLE IF NOT EXISTS newsletter_sends (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       slug TEXT NOT NULL,
-      mode TEXT NOT NULL CHECK(mode IN ('test', 'all')),
+      mode TEXT NOT NULL CHECK(mode IN ('test', 'all', 'resend')),
       recipients INTEGER NOT NULL DEFAULT 0,
       sent_at TEXT DEFAULT (datetime('now')),
       resend_ids TEXT
     )
   `).run();
 
+  await migrateNewsletterSendsAllowResend(db);
+
   await db.prepare(`
     CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_all 
     ON newsletter_sends(slug) WHERE mode = 'all'
+  `).run();
+
+  await db.prepare(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_sends_slug_resend 
+    ON newsletter_sends(slug) WHERE mode = 'resend'
   `).run();
 }
 
@@ -79,7 +118,7 @@ export async function onRequestPost(context) {
     await ensureTables(env.DB);
 
     const data = await request.json();
-    const { slug, mode, to, force } = data;
+    const { slug, mode, to, force, emails } = data;
 
     if (!slug) {
       return new Response(JSON.stringify({ error: 'slug is required' }), {
@@ -88,8 +127,8 @@ export async function onRequestPost(context) {
       });
     }
 
-    if (!mode || !['test', 'all'].includes(mode)) {
-      return new Response(JSON.stringify({ error: "mode must be 'test' or 'all'" }), {
+    if (!mode || !['test', 'all', 'resend'].includes(mode)) {
+      return new Response(JSON.stringify({ error: "mode must be 'test', 'all', or 'resend'" }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -108,6 +147,44 @@ export async function onRequestPost(context) {
           status: 409,
           headers: { 'Content-Type': 'application/json' },
         });
+      }
+    }
+
+    // Resend requires a prior 'all' send for this slug
+    if (mode === 'resend') {
+      if (!Array.isArray(emails) || emails.length === 0) {
+        return new Response(JSON.stringify({ error: 'emails array is required for mode resend' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const priorAll = await env.DB.prepare(`
+        SELECT id FROM newsletter_sends WHERE slug = ? AND mode = 'all'
+      `).bind(slug).first();
+
+      if (!priorAll) {
+        return new Response(JSON.stringify({
+          error: "Cannot resend: no prior mode 'all' send exists for this slug.",
+        }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (!force) {
+        const existingResend = await env.DB.prepare(`
+          SELECT id FROM newsletter_sends WHERE slug = ? AND mode = 'resend'
+        `).bind(slug).first();
+
+        if (existingResend) {
+          return new Response(JSON.stringify({
+            error: 'Newsletter already resent for this slug. Use force=true to resend again.',
+          }), {
+            status: 409,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
       }
     }
 
@@ -166,17 +243,52 @@ export async function onRequestPost(context) {
 
     // Get recipients
     let recipients = [];
+    let requestedCount = null;
     
     if (mode === 'test') {
       // Test mode: send to specified email or default test email
       const testEmail = to || 'bro.roth@hughroth.com';
       recipients = [{ email: testEmail, token: 'test-token-preview' }];
+    } else if (mode === 'resend') {
+      requestedCount = emails.length;
+      const wanted = new Set(
+        emails.map((e) => String(e).trim().toLowerCase()).filter(Boolean)
+      );
+      const result = await env.DB.prepare(`
+        SELECT email, token, first_name FROM subscribers WHERE status = 'active'
+      `).all();
+      // One send per matched active address (case-insensitive); extras in emails are skipped
+      const seen = new Set();
+      recipients = [];
+      for (const row of result.results || []) {
+        const key = String(row.email).toLowerCase();
+        if (wanted.has(key) && !seen.has(key)) {
+          seen.add(key);
+          recipients.push(row);
+        }
+      }
     } else {
       // All mode: get all active subscribers
       const result = await env.DB.prepare(`
         SELECT email, token, first_name FROM subscribers WHERE status = 'active'
       `).all();
       recipients = result.results;
+    }
+
+    if (mode === 'resend' && recipients.length === 0) {
+      return new Response(JSON.stringify({
+        ok: true,
+        slug,
+        mode,
+        requested: requestedCount,
+        sent: 0,
+        skipped: requestedCount,
+        recipients: 0,
+        resend_ids: [],
+      }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     if (recipients.length === 0) {
@@ -197,7 +309,7 @@ export async function onRequestPost(context) {
     for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
       const batch = recipients.slice(i, i + BATCH_SIZE);
       
-      const emails = batch.map(recipient => {
+      const emailPayloads = batch.map(recipient => {
         const unsubscribeUrl = `https://hughroth.com/api/unsubscribe?t=${recipient.token}`;
         
         // Replace placeholder with actual unsubscribe URL
@@ -225,7 +337,7 @@ export async function onRequestPost(context) {
           'Authorization': `Bearer ${env.RESEND_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(emails),
+        body: JSON.stringify(emailPayloads),
       });
 
       if (!response.ok) {
@@ -242,6 +354,10 @@ export async function onRequestPost(context) {
           sent: totalSent,
           failed_at_batch: Math.floor(i / BATCH_SIZE) + 1,
           resend_error: errorText,
+          ...(mode === 'resend' && {
+            requested: requestedCount,
+            skipped: requestedCount - totalSent,
+          }),
         }), {
           status: 500,
           headers: { 'Content-Type': 'application/json' },
@@ -269,6 +385,11 @@ export async function onRequestPost(context) {
       mode,
       recipients: totalSent,
       resend_ids: allResendIds,
+      ...(mode === 'resend' && {
+        requested: requestedCount,
+        sent: totalSent,
+        skipped: requestedCount - totalSent,
+      }),
       ...(recordError && { warning: `Emails sent but failed to record: ${recordError}` }),
     }), {
       status: 200,
@@ -285,11 +406,14 @@ export async function onRequestPost(context) {
 }
 
 async function recordSend(env, slug, mode, recipients, resendIds) {
-  // For mode='all', need to handle the unique constraint
+  // For mode='all' / 'resend', clear prior row when force was used (checked earlier)
   if (mode === 'all') {
-    // Delete existing record if force was used (we checked earlier)
     await env.DB.prepare(`
       DELETE FROM newsletter_sends WHERE slug = ? AND mode = 'all'
+    `).bind(slug).run();
+  } else if (mode === 'resend') {
+    await env.DB.prepare(`
+      DELETE FROM newsletter_sends WHERE slug = ? AND mode = 'resend'
     `).bind(slug).run();
   }
 
