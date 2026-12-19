@@ -58,6 +58,10 @@
 
         if (response.status === 503 && result.fallback) {
           // Newsletter system disabled, fall back to Mailchimp
+          // Count once here; native form.submit() does not re-fire submit listeners
+          if (typeof window.trackClick === 'function') {
+            window.trackClick('newsletter_signup');
+          }
           form.removeEventListener('submit', arguments.callee);
           form.submit();
           return;
@@ -71,10 +75,10 @@
         // Success!
         showStatus(statusEl, result.message || 'Thanks for subscribing! Check your email to confirm.', 'success');
         emailInput.value = '';
-        
-        // Track successful signup
-        if (typeof trackClick === 'function') {
-          trackClick('newsletter_signup', window.location.pathname);
+
+        // Track once per successful signup (not on form submit / failed attempts)
+        if (typeof window.trackClick === 'function') {
+          window.trackClick('newsletter_signup');
         }
 
       } catch (err) {

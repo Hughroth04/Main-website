@@ -4,7 +4,7 @@ subtitle: "A brief thought on why the most intimidating opportunities are often 
 date: "2026-12-13"
 slug: "sharing-the-gospel-with-your-loved-ones"
 previousSlugs: "sharing-the-gospel-with-your-family"
-cardImage: "/img/devotionals/christmas-gifts.webp"
+cardImage: "/img/devotionals/christmas-gifts.jpg"
 ---
 
 :::scripture

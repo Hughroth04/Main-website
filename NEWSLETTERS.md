@@ -65,7 +65,7 @@ Write standard Markdown. Images use standard syntax:
 |-------|----------|-------------|
 | `title` | Yes | Newsletter title |
 | `date` | Yes | Publication date (YYYY-MM-DD) |
-| `cover` | No | Cover image for social sharing (defaults to OBP logo) |
+| `cover` | No | Lead/cover photo used for cards and social sharing (`og:image` / `twitter:image`). Defaults to OBP logo when omitted. Prefer JPEG/PNG. |
 | `excerpt` | No | Short description for the list page |
 | `indent` | No | Set to `true` for first-line paragraph indentation (2em) |
 
@@ -256,5 +256,8 @@ Links in newsletters use the existing click tracking:
 
 Each newsletter page includes:
 - Open Graph meta tags (title, description, image)
-- Twitter card meta tags
+- Twitter card meta tags (`summary_large_image` + `twitter:image`)
+- `og:image` / `twitter:image` use the front-matter `cover` (lead photo), falling back to `https://hughroth.com/img/logo1.png`
 - Entry in sitemap.xml
+
+Devotionals use the same pattern with front-matter `cardImage` as the featured photo.

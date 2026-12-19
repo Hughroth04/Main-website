@@ -1,7 +1,7 @@
 ---
 title: "May-June Newsletter"
 date: 2026-07-10
-cover: /img/newsletters/may-june/scripture-1.jpg
+cover: /img/newsletters/may-june/new-home.jpg
 excerpt: "A new home and routine in Alvin, World Cup scripture distribution, and lessons learned in leadership."
 ---
 

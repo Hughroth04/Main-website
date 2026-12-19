@@ -5,6 +5,8 @@
   var PAGE = window.location.pathname.replace(/^\//, '').replace(/\.html$/, '') || 'index';
 
   function sendTrack(linkType) {
+    if (!linkType) return;
+
     var data = JSON.stringify({ linkType: linkType, page: PAGE });
 
     if (navigator.sendBeacon) {
@@ -20,6 +22,9 @@
     }
   }
 
+  // Exported for newsletter-subscribe.js (signup tracked once on success only)
+  window.trackClick = sendTrack;
+
   function isGiveLink(href) {
     return href && href.indexOf('alvinmbc.com/give') !== -1;
   }
@@ -34,18 +39,23 @@
     return href && href.indexOf('mailchi.mp/') !== -1;
   }
 
-  function isNewsletterLatestLink(el) {
-    return el && el.getAttribute('data-track') === 'newsletter_latest';
-  }
-
-  function isInviteHughLink(el) {
-    return el && el.getAttribute('data-track') === 'invite_hugh';
+  function isYoutubeLink(href) {
+    if (!href) return false;
+    var lower = href.toLowerCase();
+    return lower.indexOf('youtube.com/') !== -1 || lower.indexOf('youtu.be/') !== -1;
   }
 
   function handleClick(e) {
     var target = e.target;
     while (target && target !== document.body) {
       if (target.tagName === 'A' && target.href) {
+        // Prefer explicit data-track (newsletter_card, newsletter_latest, etc.)
+        var tracked = target.getAttribute('data-track');
+        if (tracked) {
+          sendTrack(tracked);
+          return;
+        }
+
         var href = target.href;
         if (isGiveLink(href)) {
           sendTrack('give');
@@ -59,12 +69,8 @@
           sendTrack('newsletter_pdf');
           return;
         }
-        if (isNewsletterLatestLink(target)) {
-          sendTrack('newsletter_latest');
-          return;
-        }
-        if (isInviteHughLink(target)) {
-          sendTrack('invite_hugh');
+        if (isYoutubeLink(href)) {
+          sendTrack('youtube');
           return;
         }
       }
@@ -72,13 +78,6 @@
     }
   }
 
-  function handleNewsletterSubmit(e) {
-    var form = e.target;
-    if (form.id === 'mc-embedded-subscribe-form' || form.name === 'mc-embedded-subscribe-form') {
-      sendTrack('newsletter_signup');
-    }
-  }
-
   document.addEventListener('click', handleClick, true);
-  document.addEventListener('submit', handleNewsletterSubmit, true);
+  // newsletter_signup is recorded once from newsletter-subscribe.js on successful subscribe
 })();
