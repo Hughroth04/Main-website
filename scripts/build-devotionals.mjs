@@ -255,8 +255,23 @@ function parseMarkdown(md) {
   return result;
 }
 
+/** Absolute share image URL: featured/card photo, logo fallback. Prefer JPEG/PNG for crawlers. */
+function resolveShareImageUrl(imagePath) {
+  if (!imagePath) {
+    return 'https://hughroth.com/img/logo1.png';
+  }
+  if (/^https?:\/\//i.test(imagePath)) {
+    return imagePath.replace(/\.webp$/i, '.jpg');
+  }
+  let path = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+  // Social crawlers (Facebook etc.) prefer JPEG/PNG over WebP
+  path = path.replace(/\.webp$/i, '.jpg');
+  return `https://hughroth.com${path}`;
+}
+
 function generatePostHtml(post) {
   const description = post.meta.subtitle || post.meta.title;
+  const shareImage = resolveShareImageUrl(post.meta.cardImage);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -267,10 +282,11 @@ function generatePostHtml(post) {
     <meta name="description" content="${description}">
     <meta property="og:title" content="${post.meta.title} | Evangelism Devotionals">
     <meta property="og:description" content="${description}">
-    <meta property="og:image" content="https://hughroth.com/img/logo1.png">
+    <meta property="og:image" content="${shareImage}">
     <meta property="og:url" content="https://hughroth.com/devotionals/${post.slug}.html">
     <meta property="og:type" content="article">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="${shareImage}">
     <link rel="icon" href="/img/favicon-32x32.png?v=2" type="image/png" sizes="32x32">
     <link rel="icon" href="/img/favicon-16x16.png?v=2" type="image/png" sizes="16x16">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">

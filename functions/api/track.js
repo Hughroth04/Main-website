@@ -19,7 +19,20 @@ export async function onRequestPost(context) {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    const allowedTypes = ['give', 'newsletter_signup', 'newsletter_pdf', 'events', 'invite_hugh'];
+    const allowedTypes = [
+      'give',
+      'newsletter_signup',
+      'newsletter_pdf',
+      'newsletter_latest',
+      'newsletter_card',
+      'newsletter_archive',
+      'newsletter_prev',
+      'newsletter_next',
+      'devotional_card',
+      'events',
+      'invite_hugh',
+      'youtube',
+    ];
     if (!allowedTypes.includes(linkType)) {
       return new Response(null, { status: 204, headers: corsHeaders });
     }

@@ -671,10 +671,24 @@ function getFooterHtml() {
     </footer>`;
 }
 
+/** Absolute share image URL: cover/lead photo, logo fallback. Prefer JPEG/PNG for crawlers. */
+function resolveShareImageUrl(imagePath) {
+  if (!imagePath) {
+    return 'https://hughroth.com/img/logo1.png';
+  }
+  if (/^https?:\/\//i.test(imagePath)) {
+    return imagePath.replace(/\.webp$/i, '.jpg');
+  }
+  let path = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
+  path = path.replace(/\.webp$/i, '.jpg');
+  return `https://hughroth.com${path}`;
+}
+
 // Generate a single newsletter post HTML
 function generatePostHtml(post, prevPost, nextPost) {
   const description = post.meta.excerpt || post.meta.title;
   const coverImage = post.meta.cover || '/img/logo1.png';
+  const shareImage = resolveShareImageUrl(post.meta.cover);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -685,10 +699,11 @@ function generatePostHtml(post, prevPost, nextPost) {
     <meta name="description" content="${description}">
     <meta property="og:title" content="${post.meta.title} | Hugh Roth Newsletter">
     <meta property="og:description" content="${description}">
-    <meta property="og:image" content="https://hughroth.com${coverImage}">
+    <meta property="og:image" content="${shareImage}">
     <meta property="og:url" content="https://hughroth.com/newsletters/${post.slug}.html">
     <meta property="og:type" content="article">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="${shareImage}">
     <link rel="icon" href="/img/favicon-32x32.png?v=2" type="image/png" sizes="32x32">
     <link rel="icon" href="/img/favicon-16x16.png?v=2" type="image/png" sizes="16x16">
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=2">

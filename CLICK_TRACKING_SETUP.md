@@ -7,9 +7,16 @@ This document explains how to complete the setup for anonymous click tracking on
 The tracking script counts clicks on these links (anonymously - no cookies, no IP storage, no personal data):
 
 1. **give** - "Giving" nav link and "Give Now" buttons (alvinmbc.com/give/obp)
-2. **newsletter_signup** - Mailchimp newsletter form submissions
-3. **newsletter_pdf** - Newsletter PDF view links (mailchi.mp/...)
-4. **events** - OBP events links (theobp.com/events)
+2. **newsletter_signup** - Successful newsletter form submissions (footer + `/library/` dropdown; once per signup)
+3. **newsletter_pdf** - Legacy newsletter PDF view links (mailchi.mp/...)
+4. **newsletter_latest** - "Read the latest issue" links (`data-track`)
+5. **newsletter_card** - Newsletter archive cards (`data-track`)
+6. **newsletter_archive** - Browse newsletters / library archive links (`data-track`)
+7. **newsletter_prev** / **newsletter_next** - Previous/next newsletter navigation (`data-track`)
+8. **devotional_card** - Devotional cards on `/devotionals/` (`data-track`)
+9. **events** - OBP events links (theobp.com/events)
+10. **invite_hugh** - Invite Hugh CTAs (`data-track`)
+11. **youtube** - YouTube links (youtube.com / youtu.be)
 
 ## How It Works
 
