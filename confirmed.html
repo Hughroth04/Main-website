@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Confirmed | Hugh Roth</title>
+    <meta name="description" content="Confirm your subscription to the Hugh Roth newsletter.">
+    <meta name="robots" content="noindex">
+    <meta property="og:title" content="Subscription Confirmed | Hugh Roth">
+    <meta property="og:description" content="Confirm your subscription to the Hugh Roth newsletter.">
+    <meta property="og:image" content="https://hughroth.com/img/logo1.png">
+    <meta property="og:url" content="https://hughroth.com/confirmed">
+    <link rel="icon" href="img/favicon-32x32.png?v=2" type="image/png" sizes="32x32">
+    <link rel="icon" href="img/favicon-16x16.png?v=2" type="image/png" sizes="16x16">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="styles/site.css?v=47">
+    <style>
+        .confirm-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - var(--site-header-height));
+            padding-top: calc(var(--site-header-height) + 40px);
+            padding-bottom: 60px;
+            box-sizing: border-box;
+        }
+
+        .confirm-card {
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .confirm-card .confirm-logo {
+            max-width: 96px;
+            height: auto;
+            margin: 0 auto 24px;
+            display: block;
+        }
+
+        .confirm-card h1 {
+            color: var(--color-primary);
+            font-family: var(--font-serif);
+            font-size: clamp(1.75rem, 4vw, 2.25rem);
+            font-weight: 600;
+            margin: 0 0 16px;
+            line-height: 1.3;
+        }
+
+        .confirm-card p {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.7;
+            margin: 0 0 28px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .confirm-actions .btn {
+            min-width: 180px;
+        }
+
+        @media (max-width: 480px) {
+            .confirm-card {
+                padding: 28px 20px;
+            }
+
+            .confirm-actions {
+                flex-direction: column;
+            }
+
+            .confirm-actions .btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="hamburger" id="hamburger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="library/">Newsletters &amp; Sermons</a>
+        <a href="southcentralobp.html">Outreach Bible Project</a>
+        <a href="invite.html" data-track="invite_hugh">Invite Hugh</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a>
+    </nav>
+
+    <section class="section confirm-section">
+        <div class="content-box confirm-card" id="confirm-card">
+            <img src="img/logo1.png" alt="Outreach Bible Project" class="confirm-logo" width="96" height="96">
+            <h1 id="confirm-title">Subscription Confirmed</h1>
+            <p id="confirm-message">Thanks for confirming! You're now subscribed to receive ministry reports and devotionals.</p>
+            <div class="confirm-actions" id="confirm-actions">
+                <a href="newsletters/" class="btn" data-track="confirm_view_newsletters">View Newsletters</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-newsletter">
+                <p class="footer-newsletter-heading">Receive Testimonies, Devotionals &amp; Prayer Requests</p>
+                <p class="footer-newsletter-subtext">A short update every other month. No spam.</p>
+                <form class="footer-newsletter-form" action="https://hughroth.us14.list-manage.com/subscribe/post?u=0d195388e607dce3844ecf1b8&amp;id=b76b6737b6&amp;f_id=00f5b3e0f0" method="post" target="_blank" data-newsletter-form>
+                    <input type="email" name="EMAIL" placeholder="Your email" required>
+                    <div aria-hidden="true" style="position: absolute; left: -5000px;"><input type="text" name="b_0d195388e607dce3844ecf1b8_b76b6737b6" tabindex="-1" value=""></div>
+                    <button type="submit">Subscribe</button>
+                </form>
+                <a href="/newsletters/latest" class="footer-newsletter-link" data-track="newsletter_latest">Read the latest issue &rarr;</a>
+            </div>
+            <ul class="footer-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="library/">Newsletters &amp; Sermons</a></li>
+                <li><a href="southcentralobp.html">Outreach Bible Project</a></li>
+                <li><a href="invite.html">Invite Hugh</a></li>
+                <li><a href="https://alvinmbc.com/give/obp" target="_blank" rel="noopener noreferrer">Giving</a></li>
+            </ul>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/hughspeaksjesus" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100071903762860" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://www.youtube.com/@theoutreachbibleproject" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                    <i class="fab fa-youtube"></i>
+                </a>
+            </div>
+            <p class="footer-ministry-line">A ministry of Alvin Missionary Baptist Church</p>
+            <p class="footer-copyright">&copy; 2026 South Central Outreach Bible Project</p>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var status = params.get('subscribed');
+      var titleEl = document.getElementById('confirm-title');
+      var messageEl = document.getElementById('confirm-message');
+      var actionsEl = document.getElementById('confirm-actions');
+
+      var states = {
+        '1': {
+          title: "You're Subscribed!",
+          message: "Thanks for confirming! You're now subscribed to receive ministry reports and devotionals.",
+          documentTitle: 'Subscription Confirmed | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' }
+        },
+        'already': {
+          title: 'Already Subscribed',
+          message: "You're already subscribed to receive ministry reports and devotionals. Thanks for staying connected!",
+          documentTitle: 'Already Subscribed | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' }
+        },
+        'resubscribed': {
+          title: 'Welcome Back!',
+          message: "You've been resubscribed to receive ministry reports and devotionals. We're glad to have you back.",
+          documentTitle: 'Welcome Back | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' }
+        },
+        'invalid': {
+          title: 'Invalid Confirmation Link',
+          message: 'That confirmation link is invalid or expired. If you still want to subscribe, use the form on the homepage or in the footer.',
+          documentTitle: 'Invalid Link | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' },
+          secondary: { href: 'index.html', label: 'Return Home', track: 'confirm_home' }
+        },
+        'error': {
+          title: 'Something Went Wrong',
+          message: 'We couldn\'t confirm your subscription just now. Please try again, or contact us at bro.roth@hughroth.com if the problem continues.',
+          documentTitle: 'Confirmation Error | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' },
+          secondary: { href: 'index.html', label: 'Return Home', track: 'confirm_home' }
+        },
+        'default': {
+          title: 'Newsletter Subscription',
+          message: 'If you just signed up, check your email for a confirmation link. You can also browse past newsletters anytime.',
+          documentTitle: 'Newsletter Subscription | Hugh Roth',
+          primary: { href: 'newsletters/', label: 'View Newsletters', track: 'confirm_view_newsletters' },
+          secondary: { href: 'index.html', label: 'Return Home', track: 'confirm_home' }
+        }
+      };
+
+      var state = states[status] || states.default;
+      titleEl.textContent = state.title;
+      messageEl.textContent = state.message;
+      document.title = state.documentTitle;
+
+      var actionsHtml = '<a href="' + state.primary.href + '" class="btn" data-track="' + state.primary.track + '">' + state.primary.label + '</a>';
+      if (state.secondary) {
+        actionsHtml += '<a href="' + state.secondary.href + '" class="btn btn-secondary" data-track="' + state.secondary.track + '">' + state.secondary.label + '</a>';
+      }
+      actionsEl.innerHTML = actionsHtml;
+
+      if (status) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    })();
+    </script>
+    <script src="scripts/nav.js"></script>
+    <script src="scripts/track.js"></script>
+    <script src="scripts/newsletter-subscribe.js"></script>
+</body>
+</html>

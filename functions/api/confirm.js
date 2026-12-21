@@ -9,7 +9,7 @@ export async function onRequestGet(context) {
   const token = url.searchParams.get('t') || '';
 
   if (!token || token.length !== 64) {
-    return redirectWithMessage('invalid');
+    return redirectWithMessage(url.origin, 'invalid');
   }
 
   try {
@@ -19,12 +19,12 @@ export async function onRequestGet(context) {
     `).bind(token).first();
 
     if (!subscriber) {
-      return redirectWithMessage('invalid');
+      return redirectWithMessage(url.origin, 'invalid');
     }
 
     if (subscriber.status === 'active') {
       // Already confirmed
-      return redirectWithMessage('already');
+      return redirectWithMessage(url.origin, 'already');
     }
 
     if (subscriber.status === 'unsubscribed') {
@@ -35,7 +35,7 @@ export async function onRequestGet(context) {
         WHERE id = ?
       `).bind(subscriber.id).run();
       
-      return redirectWithMessage('resubscribed');
+      return redirectWithMessage(url.origin, 'resubscribed');
     }
 
     // Mark as active
@@ -45,15 +45,15 @@ export async function onRequestGet(context) {
       WHERE id = ?
     `).bind(subscriber.id).run();
 
-    return redirectWithMessage('success');
+    return redirectWithMessage(url.origin, 'success');
 
   } catch (error) {
     console.error('Confirm error:', error);
-    return redirectWithMessage('error');
+    return redirectWithMessage(url.origin, 'error');
   }
 }
 
-function redirectWithMessage(status) {
+function redirectWithMessage(origin, status) {
   const messages = {
     success: 'subscribed=1',
     already: 'subscribed=already',
@@ -62,5 +62,5 @@ function redirectWithMessage(status) {
     error: 'subscribed=error',
   };
   
-  return Response.redirect(`https://hughroth.com/newsletters/?${messages[status] || messages.error}`, 302);
+  return Response.redirect(`${origin}/confirmed?${messages[status] || messages.error}`, 302);
 }

@@ -795,31 +795,6 @@ function generateIndexHtml(posts) {
 <body>
     ${getNavHtml('newsletters')}
 
-    <div id="subscription-banner" style="display:none;max-width:700px;margin:20px auto;padding:15px 20px;border-radius:8px;text-align:center;"></div>
-    <script>
-    (function() {
-      var params = new URLSearchParams(window.location.search);
-      var status = params.get('subscribed');
-      if (!status) return;
-      var banner = document.getElementById('subscription-banner');
-      var messages = {
-        '1': { text: 'Thanks for confirming! You\\'re now subscribed to the newsletter.', bg: '#d4edda', color: '#155724' },
-        'already': { text: 'You\\'re already subscribed to the newsletter.', bg: '#d1ecf1', color: '#0c5460' },
-        'resubscribed': { text: 'Welcome back! You\\'ve been resubscribed to the newsletter.', bg: '#d4edda', color: '#155724' },
-        'invalid': { text: 'That confirmation link is invalid or expired.', bg: '#f8d7da', color: '#721c24' },
-        'error': { text: 'Something went wrong. Please try again or contact us.', bg: '#f8d7da', color: '#721c24' }
-      };
-      var msg = messages[status];
-      if (msg) {
-        banner.textContent = msg.text;
-        banner.style.background = msg.bg;
-        banner.style.color = msg.color;
-        banner.style.display = 'block';
-        history.replaceState(null, '', window.location.pathname);
-      }
-    })();
-    </script>
-
     <section class="newsletter-index" data-scroll-fade>
         <header class="newsletter-index-header">
             <nav class="section-back-nav" aria-label="Back to library">
