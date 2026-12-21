@@ -40,7 +40,7 @@ curl -X POST https://hughroth.com/api/subscribe \
 ```
 
 #### GET /api/confirm?t=TOKEN
-Confirms a subscription. Redirects to `/newsletters/?subscribed=1`
+Confirms a subscription. Redirects to `/confirmed?subscribed=1` (also `already`, `resubscribed`, `invalid`, or `error`).
 
 #### GET /api/unsubscribe?t=TOKEN
 Shows unsubscribe confirmation page.
