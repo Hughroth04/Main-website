@@ -31,7 +31,7 @@ See: https://resend.com/docs/dashboard/domains/introduction
 ### Public Endpoints
 
 #### POST /api/subscribe
-Subscribe a new email address. Sends double opt-in confirmation.
+Subscribe a new email address. Activates immediately (no confirmation email).
 
 ```bash
 curl -X POST https://hughroth.com/api/subscribe \
@@ -40,7 +40,7 @@ curl -X POST https://hughroth.com/api/subscribe \
 ```
 
 #### GET /api/confirm?t=TOKEN
-Confirms a subscription. Redirects to `/confirmed?subscribed=1` (also `already`, `resubscribed`, `invalid`, or `error`).
+Confirms a subscription from a legacy double opt-in email link. New signups are active immediately and do not need this. Redirects to `/confirmed?subscribed=1` (also `already`, `resubscribed`, `invalid`, or `error`).
 
 #### GET /api/unsubscribe?t=TOKEN
 Shows unsubscribe confirmation page.
