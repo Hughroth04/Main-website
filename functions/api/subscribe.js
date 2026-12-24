@@ -24,6 +24,8 @@ async function checkRateLimit(env, ip) {
   return (result?.count || 0) < 10;
 }
 
+const SUBSCRIBED_MESSAGE = "You're subscribed!";
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   
@@ -40,13 +42,6 @@ export async function onRequestPost(context) {
 
   if (!env.DB) {
     return new Response(JSON.stringify({ error: 'Service unavailable' }), {
-      status: 503,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  if (!env.RESEND_API_KEY) {
-    return new Response(JSON.stringify({ error: 'Email service not configured' }), {
       status: 503,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -111,50 +106,50 @@ export async function onRequestPost(context) {
       }
       
       if (existing.status === 'unsubscribed') {
-        // Re-subscribe: update to pending and send new confirmation
+        // Re-subscribe: activate immediately (no confirmation email)
         const newToken = generateToken();
         await env.DB.prepare(`
           UPDATE subscribers 
-          SET status = 'pending', token = ?, first_name = ?, unsubscribed_at = NULL
+          SET status = 'active', token = ?, first_name = ?, confirmed_at = datetime('now'), unsubscribed_at = NULL
           WHERE id = ?
         `).bind(newToken, firstName || null, existing.id).run();
         
-        await sendConfirmationEmail(env, email, firstName, newToken);
-        
         return new Response(JSON.stringify({ 
           ok: true, 
-          message: 'Please check your email to confirm your subscription.' 
+          message: SUBSCRIBED_MESSAGE 
         }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         });
       }
       
-      // Pending - resend confirmation
-      await sendConfirmationEmail(env, email, firstName, existing.token);
+      // Pending (or bounced): activate immediately, no confirmation email
+      await env.DB.prepare(`
+        UPDATE subscribers 
+        SET status = 'active', first_name = COALESCE(?, first_name), confirmed_at = datetime('now')
+        WHERE id = ?
+      `).bind(firstName || null, existing.id).run();
       
       return new Response(JSON.stringify({ 
         ok: true, 
-        message: 'Please check your email to confirm your subscription.' 
+        message: SUBSCRIBED_MESSAGE 
       }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    // New subscriber
+    // New subscriber — active immediately, no confirmation email
     const token = generateToken();
     
     await env.DB.prepare(`
-      INSERT INTO subscribers (email, first_name, status, source, token)
-      VALUES (?, ?, 'pending', 'site', ?)
+      INSERT INTO subscribers (email, first_name, status, source, token, confirmed_at)
+      VALUES (?, ?, 'active', 'site', ?, datetime('now'))
     `).bind(email, firstName || null, token).run();
-
-    await sendConfirmationEmail(env, email, firstName, token);
 
     return new Response(JSON.stringify({ 
       ok: true, 
-      message: 'Please check your email to confirm your subscription.' 
+      message: SUBSCRIBED_MESSAGE 
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -166,94 +161,5 @@ export async function onRequestPost(context) {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
-  }
-}
-
-async function sendConfirmationEmail(env, email, firstName, token) {
-  const confirmUrl = `https://hughroth.com/api/confirm?t=${token}`;
-  const fromAddress = env.NEWSLETTER_FROM || 'Hugh Roth <newsletter@news.hughroth.com>';
-  
-  const greeting = firstName ? `Hi ${firstName},` : 'Hi there,';
-  
-  const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin:0;padding:0;font-family:Georgia,'Times New Roman',serif;background:#f5f5f5;">
-  <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f5f5f5;padding:20px 0;">
-    <tr>
-      <td align="center">
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;border-radius:8px;overflow:hidden;">
-          <tr>
-            <td style="background:#B2E0F0;padding:30px;text-align:center;">
-              <img src="https://hughroth.com/img/logo1.png" alt="Outreach Bible Project" width="120" style="max-width:120px;">
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:40px 30px;">
-              <h1 style="font-family:Lora,Georgia,serif;color:#333;margin:0 0 20px;font-size:24px;">Confirm Your Subscription</h1>
-              <p style="color:#555;line-height:1.6;margin:0 0 20px;">${greeting}</p>
-              <p style="color:#555;line-height:1.6;margin:0 0 30px;">Thank you for signing up to receive updates from the Outreach Bible Project! Please click the button below to confirm your subscription.</p>
-              <table cellpadding="0" cellspacing="0" border="0" width="100%">
-                <tr>
-                  <td align="center">
-                    <a href="${confirmUrl}" style="display:inline-block;background:#4682B4;color:#ffffff;text-decoration:none;padding:14px 30px;border-radius:6px;font-weight:bold;font-size:16px;">Confirm Subscription</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="color:#888;line-height:1.6;margin:30px 0 0;font-size:14px;">If you didn't sign up for this newsletter, you can safely ignore this email.</p>
-            </td>
-          </tr>
-          <tr>
-            <td style="background:#f9f9f9;padding:20px 30px;text-align:center;border-top:1px solid #eee;">
-              <p style="color:#888;font-size:12px;margin:0;line-height:1.5;">
-                Outreach Bible Project<br>
-                A ministry of Alvin Missionary Baptist Church
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
-
-  const text = `${greeting}
-
-Thank you for signing up to receive updates from the Outreach Bible Project!
-
-Please confirm your subscription by visiting:
-${confirmUrl}
-
-If you didn't sign up for this newsletter, you can safely ignore this email.
-
----
-Outreach Bible Project
-A ministry of Alvin Missionary Baptist Church`;
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: fromAddress,
-      to: [email],
-      subject: 'Confirm your subscription to Hugh Roth Newsletter',
-      html: html,
-      text: text,
-      reply_to: 'bro.roth@hughroth.com',
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    console.error('Resend error:', error);
-    throw new Error('Failed to send confirmation email');
   }
 }
