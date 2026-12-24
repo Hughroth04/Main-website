@@ -31,7 +31,7 @@ See: https://resend.com/docs/dashboard/domains/introduction
 ### Public Endpoints
 
 #### POST /api/subscribe
-Subscribe a new email address. Sends double opt-in confirmation.
+Subscribe a new email address. Activates immediately (no confirmation email).
 
 ```bash
 curl -X POST https://hughroth.com/api/subscribe \
