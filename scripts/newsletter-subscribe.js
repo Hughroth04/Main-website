@@ -73,7 +73,7 @@
         }
 
         // Success!
-        showStatus(statusEl, result.message || 'Thanks for subscribing! Check your email to confirm.', 'success');
+        showStatus(statusEl, result.message || "You're subscribed! Thanks for signing up.", 'success');
         emailInput.value = '';
 
         // Track once per successful signup (not on form submit / failed attempts)
